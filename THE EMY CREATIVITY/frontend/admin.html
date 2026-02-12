@@ -1,0 +1,4421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Emy Creativity Hub</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* === CSS RESET & BASE === */
+    :root {
+      --primary-gold: #d4af37;
+      --primary-gold-dark: #b8941f;
+      --primary-gold-light: #f0e6d2;
+      --bg-dark: #0e0e0e;
+      --bg-card: #111;
+      --bg-light: #1a1a1a;
+      --text-light: #ffffff;
+      --text-gray: #aaaaaa;
+      --text-dark: #333333;
+      --success: #4CAF50;
+      --danger: #f44336;
+      --warning: #ff9800;
+      --info: #2196F3;
+      --shadow-heavy: 8px 8px 16px #000, -8px -8px 16px #1a1a1a;
+      --shadow-light: 4px 4px 8px #000, -4px -4px 8px #1a1a1a;
+      --border-radius: 20px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* === ADMIN HEADER === */
+    .admin-header {
+      background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-dark) 100%);
+      padding: 20px 40px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .admin-header .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      background: linear-gradient(45deg, var(--text-light), var(--primary-gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .admin-user-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .admin-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: var(--primary-gold);
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    /* === ADMIN CONTAINER === */
+    .admin-container {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: calc(100vh - 85px);
+    }
+
+    /* === SIDEBAR === */
+    .admin-sidebar {
+      background: var(--bg-card);
+      padding: 30px 20px;
+      border-right: 1px solid rgba(212, 175, 55, 0.1);
+      overflow-y: auto;
+      max-height: calc(100vh - 85px);
+    }
+
+    .admin-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .admin-nav-item {
+      padding: 15px 20px;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      color: var(--text-gray);
+      text-decoration: none;
+      border: none;
+      background: none;
+      text-align: left;
+      font-size: 16px;
+      width: 100%;
+    }
+
+    .admin-nav-item:hover,
+    .admin-nav-item.active {
+      background: var(--bg-dark);
+      color: var(--primary-gold);
+      box-shadow: var(--shadow-light);
+    }
+
+    .admin-nav-item i {
+      width: 20px;
+      text-align: center;
+    }
+
+    .logout-btn {
+      margin-top: 30px;
+      background: linear-gradient(135deg, var(--danger) 0%, #c62828 100%);
+      color: white;
+      border: none;
+      padding: 15px 20px;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      font-weight: 600;
+      transition: var(--transition);
+      width: 100%;
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+    }
+
+    /* === MAIN CONTENT === */
+    .admin-main {
+      padding: 30px;
+      overflow-y: auto;
+      max-height: calc(100vh - 85px);
+    }
+
+    /* === STATS CARDS === */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      padding: 25px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-light);
+      border: 1px solid rgba(212, 175, 55, 0.1);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary-gold);
+      box-shadow: 0 10px 25px rgba(212, 175, 55, 0.2);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-gold), var(--primary-gold-dark));
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .stat-card:hover::before {
+      opacity: 1;
+    }
+
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      background: rgba(212, 175, 55, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 15px;
+      color: var(--primary-gold);
+      font-size: 1.5rem;
+    }
+
+    .stat-card h3 {
+      color: var(--text-light);
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .stat-value.currency {
+      color: var(--primary-gold);
+    }
+
+    .stat-desc {
+      font-size: 14px;
+      color: var(--text-gray);
+    }
+
+    .stat-change {
+      font-size: 14px;
+      color: var(--text-gray);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .stat-change.positive {
+      color: var(--success);
+    }
+
+    .stat-change.negative {
+      color: var(--danger);
+    }
+
+    /* === CHARTS === */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    .chart-container {
+      background: var(--bg-card);
+      padding: 25px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-light);
+      border: 1px solid rgba(212, 175, 55, 0.1);
+      height: 350px;
+      position: relative;
+    }
+
+    .chart-container.large {
+      grid-column: 1 / -1;
+      height: 400px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .chart-title {
+      color: var(--primary-gold);
+      font-size: 1.3rem;
+    }
+
+    .chart-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .chart-btn {
+      background: transparent;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--text-gray);
+      padding: 5px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: var(--transition);
+    }
+
+    .chart-btn:hover,
+    .chart-btn.active {
+      background: var(--primary-gold);
+      color: var(--text-dark);
+      border-color: var(--primary-gold);
+    }
+
+    /* === CHART SPECIFIC FIXES === */
+    .chart-container canvas {
+      max-height: calc(100% - 60px) !important;
+      width: 100% !important;
+    }
+
+    /* === TABLES === */
+    .admin-table-container {
+      background: var(--bg-card);
+      border-radius: var(--border-radius);
+      padding: 25px;
+      margin-top: 30px;
+      box-shadow: var(--shadow-light);
+      border: 1px solid rgba(212, 175, 55, 0.1);
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    .admin-table th {
+      background: var(--bg-dark);
+      color: var(--primary-gold);
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 2px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .admin-table td {
+      padding: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .admin-table tr:hover {
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    /* === SCROLLBAR FIXES === */
+.admin-sidebar::-webkit-scrollbar,
+.admin-main::-webkit-scrollbar,
+.modal-content::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.admin-sidebar::-webkit-scrollbar-track,
+.admin-main::-webkit-scrollbar-track,
+.modal-content::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+  border-radius: 4px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb,
+.admin-main::-webkit-scrollbar-thumb,
+.modal-content::-webkit-scrollbar-thumb {
+  background: var(--primary-gold);
+  border-radius: 4px;
+  opacity: 0.5;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb:hover,
+.admin-main::-webkit-scrollbar-thumb:hover,
+.modal-content::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-gold);
+  opacity: 0.8;
+}
+
+/* For Firefox */
+.admin-sidebar,
+.admin-main,
+.modal-content {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary-gold) var(--bg-dark);
+}
+
+    /* === STATUS BADGES === */
+    .status-badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .status-pending {
+      background: rgba(255, 152, 0, 0.2);
+      color: var(--warning);
+    }
+
+    .status-reviewing {
+      background: rgba(33, 150, 243, 0.2);
+      color: var(--info);
+    }
+
+    .status-approved {
+      background: rgba(76, 175, 80, 0.2);
+      color: var(--success);
+    }
+
+    .status-rejected {
+      background: rgba(244, 67, 54, 0.2);
+      color: var(--danger);
+    }
+
+    .status-processing {
+      background: rgba(156, 39, 176, 0.2);
+      color: #9C27B0;
+    }
+
+    .status-completed {
+      background: rgba(76, 175, 80, 0.2);
+      color: var(--success);
+    }
+
+    .status-cancelled {
+      background: rgba(244, 67, 54, 0.2);
+      color: var(--danger);
+    }
+
+    /* === ACTION BUTTONS === */
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .edit-btn {
+      background: rgba(33, 150, 243, 0.2);
+      color: var(--info);
+    }
+
+    .edit-btn:hover {
+      background: var(--info);
+      color: white;
+    }
+
+    .delete-btn {
+      background: rgba(244, 67, 54, 0.2);
+      color: var(--danger);
+    }
+
+    .delete-btn:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .view-btn {
+      background: rgba(76, 175, 80, 0.2);
+      color: var(--success);
+    }
+
+    .view-btn:hover {
+      background: var(--success);
+      color: white;
+    }
+
+    .download-btn {
+      background: rgba(255, 152, 0, 0.2);
+      color: var(--warning);
+    }
+
+    .download-btn:hover {
+      background: var(--warning);
+      color: white;
+    }
+
+    /* === FORMS === */
+    .admin-form {
+      background: var(--bg-card);
+      padding: 30px;
+      border-radius: var(--border-radius);
+      margin-top: 30px;
+      box-shadow: var(--shadow-light);
+      border: 1px solid rgba(212, 175, 55, 0.1);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-gray);
+      font-weight: 500;
+    }
+
+    .form-input,
+    .form-textarea,
+    .form-select {
+      width: 100%;
+      padding: 12px 15px;
+      background: var(--bg-dark);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 10px;
+      color: var(--text-light);
+      font-size: 16px;
+      transition: var(--transition);
+    }
+
+    .form-input:focus,
+    .form-textarea:focus,
+    .form-select:focus {
+      outline: none;
+      border-color: var(--primary-gold);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.1);
+    }
+
+    .form-textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .file-input {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .file-input input[type="file"] {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .file-input-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 15px;
+      background: var(--bg-dark);
+      border: 2px dashed rgba(212, 175, 55, 0.3);
+      border-radius: 10px;
+      color: var(--text-gray);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .file-input-label:hover {
+      border-color: var(--primary-gold);
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    .file-preview {
+      margin-top: 10px;
+      max-width: 200px;
+      border-radius: 10px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .file-preview img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ===== PAYMENTS SECTION STYLES ===== */
+
+/* Stats Container */
+.payments-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.payment-stat {
+    flex: 1;
+    min-width: 180px;
+    background: var(--bg-card);
+    border-radius: 10px;
+    padding: 20px;
+    border-left: 4px solid var(--primary-gold);
+    box-shadow: var(--shadow-light);
+}
+
+.payment-stat.success {
+    border-left-color: var(--success);
+}
+
+.payment-stat.warning {
+    border-left-color: var(--warning);
+}
+
+.payment-stat.danger {
+    border-left-color: var(--danger);
+}
+
+.payment-stat.info {
+    border-left-color: var(--info);
+}
+
+.payment-stat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.payment-stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.payment-stat:nth-child(1) .payment-stat-icon {
+    background: rgba(212, 175, 55, 0.2);
+    color: var(--primary-gold);
+}
+
+.payment-stat:nth-child(2) .payment-stat-icon {
+    background: rgba(76, 175, 80, 0.2);
+    color: var(--success);
+}
+
+.payment-stat:nth-child(3) .payment-stat-icon {
+    background: rgba(255, 152, 0, 0.2);
+    color: var(--warning);
+}
+
+.payment-stat:nth-child(4) .payment-stat-icon {
+    background: rgba(244, 67, 54, 0.2);
+    color: var(--danger);
+}
+
+.payment-stat:nth-child(5) .payment-stat-icon {
+    background: rgba(33, 150, 243, 0.2);
+    color: var(--info);
+}
+
+.payment-stat-label {
+    font-size: 14px;
+    color: var(--text-gray);
+    font-weight: 500;
+}
+
+.payment-stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-light);
+    margin-top: 5px;
+}
+
+.payment-stat-subtext {
+    font-size: 12px;
+    color: var(--text-gray);
+    margin-top: 5px;
+    opacity: 0.8;
+}
+
+/* Filters Container */
+.payments-filters-container {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(212, 175, 55, 0.1);
+    box-shadow: var(--shadow-light);
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: flex-end;
+}
+
+.filter-group {
+    flex: 1;
+    min-width: 150px;
+}
+
+.filter-label {
+    display: block;
+    color: var(--text-gray);
+    font-size: 13px;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.filter-select {
+    width: 100%;
+    padding: 10px;
+    background: var(--bg-dark);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 10px;
+    color: var(--text-light);
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: var(--primary-gold);
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.1);
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-filter {
+    padding: 10px 20px;
+    background: var(--primary-gold);
+    color: var(--text-dark);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.btn-filter:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(212, 175, 55, 0.3);
+}
+
+.btn-reset {
+    padding: 10px 20px;
+    background: var(--bg-dark);
+    color: var(--text-light);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.btn-reset:hover {
+    background: rgba(212, 175, 55, 0.1);
+    border-color: var(--primary-gold);
+}
+
+/* Payments Table */
+.payments-table-wrapper {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    border: 1px solid rgba(212, 175, 55, 0.1);
+    box-shadow: var(--shadow-light);
+}
+
+.payments-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.payments-table thead {
+    background: var(--bg-dark);
+}
+
+.payments-table th {
+    padding: 15px 20px;
+    text-align: left;
+    color: var(--primary-gold);
+    font-weight: 600;
+    font-size: 13px;
+    border-bottom: 2px solid rgba(212, 175, 55, 0.2);
+}
+
+.payments-table td {
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--text-light);
+    transition: var(--transition);
+}
+
+.payments-table tbody tr:hover {
+    background: rgba(212, 175, 55, 0.05);
+}
+
+/* Status Badges */
+.badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.badge-pending {
+    background: rgba(255, 152, 0, 0.2);
+    color: var(--warning);
+    border: 1px solid rgba(255, 152, 0, 0.3);
+}
+
+.badge-success {
+    background: rgba(76, 175, 80, 0.2);
+    color: var(--success);
+    border: 1px solid rgba(76, 175, 80, 0.3);
+}
+
+.badge-failed {
+    background: rgba(244, 67, 54, 0.2);
+    color: var(--danger);
+    border: 1px solid rgba(244, 67, 54, 0.3);
+}
+
+.badge-refunded {
+    background: rgba(33, 150, 243, 0.2);
+    color: var(--info);
+    border: 1px solid rgba(33, 150, 243, 0.3);
+}
+
+/* Amount */
+.amount {
+    font-weight: 700;
+    color: var(--primary-gold);
+}
+
+/* Action Buttons */
+.table-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-action {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: var(--transition);
+}
+
+.btn-view {
+    background: rgba(33, 150, 243, 0.2);
+    color: var(--info);
+    border: 1px solid rgba(33, 150, 243, 0.3);
+}
+
+.btn-view:hover {
+    background: var(--info);
+    color: white;
+}
+
+.btn-refund {
+    background: rgba(244, 67, 54, 0.2);
+    color: var(--danger);
+    border: 1px solid rgba(244, 67, 54, 0.3);
+}
+
+.btn-refund:hover {
+    background: var(--danger);
+    color: white;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    margin-top: 20px;
+    border: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.empty-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+    color: var(--text-gray);
+    opacity: 0.5;
+}
+
+.empty-state h3 {
+    color: var(--text-light);
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.empty-state p {
+    color: var(--text-gray);
+}
+
+/* Loading State */
+.loading-state {
+    text-align: center;
+    padding: 40px;
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    margin-top: 20px;
+    border: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(212, 175, 55, 0.3);
+    border-top: 3px solid var(--primary-gold);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 15px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-state p {
+    color: var(--text-gray);
+    font-size: 14px;
+}
+
+/* Modal Styles */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.modal-content {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    width: 100%;
+    max-width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+    border: 2px solid var(--primary-gold);
+    box-shadow: var(--shadow-heavy);
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-title {
+    color: var(--primary-gold);
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    color: var(--text-gray);
+    font-size: 24px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.modal-close:hover {
+    color: var(--primary-gold);
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .payments-stats {
+        flex-direction: column;
+    }
+    
+    .payment-stat {
+        min-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .filter-row {
+        flex-direction: column;
+    }
+    
+    .filter-group {
+        min-width: 100%;
+    }
+    
+    .payments-table {
+        display: block;
+        overflow-x: auto;
+    }
+    
+    .table-actions {
+        flex-direction: column;
+    }
+}
+
+    /* === BUTTONS === */
+    .btn {
+      padding: 12px 24px;
+      border-radius: 30px;
+      border: none;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-gold) 0%, var(--primary-gold-dark) 100%);
+      color: var(--text-dark);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(212, 175, 55, 0.6);
+    }
+
+    .btn-secondary {
+      background: var(--bg-dark);
+      color: var(--text-light);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(212, 175, 55, 0.1);
+      border-color: var(--primary-gold);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success) 0%, #2E7D32 100%);
+      color: white;
+    }
+
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 14px;
+    }
+
+    /* === SECTIONS === */
+    .admin-section {
+      display: none;
+    }
+
+    .admin-section.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .section-title {
+      color: var(--primary-gold);
+      font-size: 1.8rem;
+    }
+
+    /* === MODAL === */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      padding: 30px;
+      border-radius: var(--border-radius);
+      max-width: 800px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      position: relative;
+      border: 2px solid var(--primary-gold);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      color: var(--text-gray);
+      font-size: 24px;
+      cursor: pointer;
+      transition: var(--transition);
+      background: none;
+      border: none;
+    }
+
+    .close-btn:hover {
+      color: var(--primary-gold);
+    }
+
+    /* === LOGIN MODAL === */
+    .login-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-modal-content {
+      background: var(--bg-card);
+      padding: 40px;
+      border-radius: var(--border-radius);
+      width: 100%;
+      max-width: 400px;
+      border: 2px solid var(--primary-gold);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .login-title {
+      color: var(--primary-gold);
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 1.8rem;
+    }
+
+    .login-form .form-group {
+      margin-bottom: 20px;
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 1200px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .admin-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .admin-sidebar {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .admin-header {
+        padding: 15px 20px;
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+      }
+      
+      .admin-main {
+        padding: 20px;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .section-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+      }
+      
+      .action-buttons {
+        flex-wrap: wrap;
+      }
+    }
+
+    /* === ANIMATIONS === */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .admin-section.active {
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* === JOB APPLICATION SPECIFIC === */
+    .application-card {
+      background: var(--bg-dark);
+      padding: 20px;
+      border-radius: var(--border-radius);
+      border: 1px solid rgba(212, 175, 55, 0.1);
+      margin-bottom: 15px;
+      transition: var(--transition);
+    }
+
+    .application-card:hover {
+      border-color: var(--primary-gold);
+      transform: translateY(-2px);
+    }
+
+    .application-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .application-title {
+      color: var(--primary-gold);
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+
+    .application-meta {
+      display: flex;
+      gap: 15px;
+      color: var(--text-gray);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .application-content {
+      color: var(--text-light);
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    .application-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .skill-tag {
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--primary-gold);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Modal (hidden by default) -->
+  <div id="loginModal" class="login-modal">
+    <div class="login-modal-content">
+      <button class="close-btn" onclick="closeLoginModal()">&times;</button>
+      <h2 class="login-title">
+        <i class="fas fa-lock"></i> Admin Login Required
+      </h2>
+      <div class="login-form">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" id="loginUsername" class="form-input" placeholder="Enter admin username" value="admin">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="Enter admin password" value="admin123">
+        </div>
+        <div class="form-group">
+          <button class="btn btn-primary" style="width: 100%;" onclick="adminLogin()">
+            <i class="fas fa-sign-in-alt"></i> Login as Admin
+          </button>
+        </div>
+        <div style="text-align: center; margin-top: 20px;">
+          <button class="btn btn-secondary" onclick="goToMainSite()">
+            <i class="fas fa-home"></i> Back to Main Site
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Header -->
+  <header class="admin-header">
+    <div class="logo">
+      <i class="fas fa-vest-patches"></i> Emy Creativity Hub - Admin Panel
+    </div>
+    <div class="admin-user-info">
+      <div class="admin-avatar" id="adminAvatar">A</div>
+      <div>
+        <div id="adminName">Administrator</div>
+        <div style="color: var(--text-gray); font-size: 14px;">Admin</div>
+      </div>
+      <button class="btn btn-secondary btn-small" onclick="goToSite()">
+        <i class="fas fa-home"></i> Back to Site
+      </button>
+    </div>
+  </header>
+
+  <!-- Admin Container -->
+  <div class="admin-container">
+    <!-- Sidebar -->
+    <nav class="admin-sidebar">
+      <div class="admin-nav">
+        <button class="admin-nav-item active" onclick="showSection('dashboard')">
+          <i class="fas fa-tachometer-alt"></i> Dashboard
+        </button>
+        <button class="admin-nav-item" onclick="showSection('products')">
+          <i class="fas fa-tshirt"></i> Products
+        </button>
+        <button class="admin-nav-item" onclick="showSection('orders')">
+          <i class="fas fa-shopping-bag"></i> Orders
+        </button>
+        <button class="admin-nav-item" onclick="showSection('customers')">
+          <i class="fas fa-users"></i> Customers
+        </button>
+        <button class="admin-nav-item" onclick="showSection('applications')">
+          <i class="fas fa-briefcase"></i> Job Applications
+        </button>
+        <button class="admin-nav-item" onclick="showSection('messages')">
+          <i class="fas fa-envelope"></i> Messages
+        </button>
+        <button class="admin-nav-item" onclick="showSection('payments')">
+          <i class="fas fa-credit-card"></i> Payments
+        </button>
+        <button class="admin-nav-item" onclick="showSection('analytics')">
+          <i class="fas fa-chart-line"></i> Analytics
+        </button>
+        <button class="admin-nav-item" onclick="showSection('settings')">
+          <i class="fas fa-cog"></i> Settings
+        </button>
+      </div>
+      <button class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <!-- Dashboard Section -->
+      <section id="dashboard" class="admin-section active">
+        <div class="section-header">
+          <h1 class="section-title">Dashboard Overview</h1>
+          <div>Today: <span id="currentDate"></span></div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <h3>Total Revenue</h3>
+            <div class="stat-value currency" id="totalRevenue">₦0</div>
+            <div class="stat-change" id="revenueChange">No data yet</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-shopping-bag"></i>
+            </div>
+            <h3>Total Orders</h3>
+            <div class="stat-value" id="totalOrders">0</div>
+            <div class="stat-change" id="ordersChange">No data yet</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-users"></i>
+            </div>
+            <h3>Active Customers</h3>
+            <div class="stat-value" id="totalCustomers">0</div>
+            <div class="stat-change" id="customersChange">No data yet</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-briefcase"></i>
+            </div>
+            <h3>Job Applications</h3>
+            <div class="stat-value" id="totalApplications">0</div>
+            <div class="stat-change" id="applicationsChange">No pending reviews</div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <div class="chart-container">
+            <div class="chart-header">
+              <h3 class="chart-title">Revenue Overview</h3>
+              <div class="chart-actions">
+                <button class="chart-btn active" onclick="changeChartPeriod('revenue', 'month')">Month</button>
+                <button class="chart-btn" onclick="changeChartPeriod('revenue', 'quarter')">Quarter</button>
+                <button class="chart-btn" onclick="changeChartPeriod('revenue', 'year')">Year</button>
+              </div>
+            </div>
+            <canvas id="revenueChart"></canvas>
+          </div>
+
+          <div class="chart-container">
+            <div class="chart-header">
+              <h3 class="chart-title">Order Status</h3>
+            </div>
+            <canvas id="ordersChart"></canvas>
+          </div>
+
+          <div class="chart-container large">
+            <div class="chart-header">
+              <h3 class="chart-title">Business Performance</h3>
+              <div class="chart-actions">
+                <button class="chart-btn active" onclick="changePerformancePeriod('month')">Month</button>
+                <button class="chart-btn" onclick="changePerformancePeriod('quarter')">Quarter</button>
+                <button class="chart-btn" onclick="changePerformancePeriod('year')">Year</button>
+              </div>
+            </div>
+            <canvas id="performanceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="admin-table-container">
+          <div class="chart-header">
+            <h3 class="chart-title">Recent Orders</h3>
+            <button class="btn btn-secondary btn-small" onclick="showSection('orders')">
+              View All <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recentOrdersTable">
+                <!-- Orders loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Payments Section -->
+      <section id="payments" class="admin-section">
+        <div class="section-header">
+          <h1 class="section-title">
+            <i class="fas fa-credit-card"></i> Payments Management
+          </h1>
+          <div class="action-buttons">
+            <button class="btn btn-primary" onclick="exportPayments('csv')">
+              <i class="fas fa-download"></i> Export CSV
+            </button>
+            <button class="btn btn-secondary" onclick="refreshPayments()">
+              <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="payments-stats">
+          <div class="payment-stat">
+            <div class="payment-stat-header">
+              <div class="payment-stat-icon">
+                <i class="fas fa-credit-card"></i>
+              </div>
+              <div>
+                <div class="payment-stat-label">Total Payments</div>
+                <div class="payment-stat-value" id="totalPayments">0</div>
+                <div class="payment-stat-subtext">All transactions</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="payment-stat success">
+            <div class="payment-stat-header">
+              <div class="payment-stat-icon">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <div>
+                <div class="payment-stat-label">Total Amount</div>
+                <div class="payment-stat-value" id="totalAmount">₦0</div>
+                <div class="payment-stat-subtext">Gross revenue</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="payment-stat warning">
+            <div class="payment-stat-header">
+              <div class="payment-stat-icon">
+                <i class="fas fa-clock"></i>
+              </div>
+              <div>
+                <div class="payment-stat-label">Successful</div>
+                <div class="payment-stat-value" id="successAmount">₦0</div>
+                <div class="payment-stat-subtext">Paid amount</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="payment-stat danger">
+            <div class="payment-stat-header">
+              <div class="payment-stat-icon">
+                <i class="fas fa-times-circle"></i>
+              </div>
+              <div>
+                <div class="payment-stat-label">Pending</div>
+                <div class="payment-stat-value" id="pendingCount">0</div>
+                <div class="payment-stat-subtext">Awaiting payment</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="payment-stat info">
+            <div class="payment-stat-header">
+              <div class="payment-stat-icon">
+                <i class="fas fa-undo"></i>
+              </div>
+              <div>
+                <div class="payment-stat-label">Refunds</div>
+                <div class="payment-stat-value" id="totalRefunds">₦0</div>
+                <div class="payment-stat-subtext">Refunded amount</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="payments-filters-container">
+          <div class="filter-row">
+            <div class="filter-group">
+              <label class="filter-label">Status</label>
+              <select class="filter-select" id="filterStatus" onchange="filterPayments()">
+                <option value="all">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="success">Success</option>
+                <option value="failed">Failed</option>
+                <option value="refunded">Refunded</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label">Payment Method</label>
+              <select class="filter-select" id="filterMethod" onchange="filterPayments()">
+                <option value="all">All Methods</option>
+                <option value="paystack">Paystack</option>
+                <option value="bank_transfer">Bank Transfer</option>
+                <option value="cash">Cash on Delivery</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label">From Date</label>
+              <input type="date" class="filter-select" id="filterDateFrom" onchange="filterPayments()">
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label">To Date</label>
+              <input type="date" class="filter-select" id="filterDateTo" onchange="filterPayments()">
+            </div>
+
+            <div class="filter-buttons">
+              <button class="btn-filter" onclick="filterPayments()">
+                <i class="fas fa-filter"></i> Apply Filters
+              </button>
+              <button class="btn-reset" onclick="resetFilters()">
+                <i class="fas fa-redo"></i> Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="paymentsLoading" class="loading-state">
+          <div class="spinner"></div>
+          <p>Loading payments data...</p>
+        </div>
+
+        <!-- Payments Table -->
+        <div id="paymentsContent" style="display: none;">
+          <div class="payments-table-wrapper">
+            <table class="payments-table">
+              <thead>
+                <tr>
+                  <th>Transaction ID</th>
+                  <th>Order Ref</th>
+                  <th>Customer</th>
+                  <th>Amount</th>
+                  <th>Method</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsTableBody">
+                <!-- Payments will be loaded here -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div id="paymentsEmpty" class="empty-state" style="display: none;">
+            <div class="empty-icon">
+              <i class="fas fa-credit-card"></i>
+            </div>
+            <h3>No payments found</h3>
+            <p>No payment transactions match your filters.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products Section -->
+      <section id="products" class="admin-section">
+        <div class="section-header">
+          <h1 class="section-title">Product Management</h1>
+          <button class="btn btn-primary" onclick="showAddProductForm()">
+            <i class="fas fa-plus"></i> Add New Product
+          </button>
+        </div>
+
+        <!-- Add Product Form -->
+        <div id="addProductForm" class="admin-form" style="display: none;">
+          <h3 style="color: var(--primary-gold); margin-bottom: 20px;">Add New Product</h3>
+          <div class="form-group">
+            <label class="form-label">Product Name</label>
+            <input type="text" id="productName" class="form-input" placeholder="Enter product name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Price (₦)</label>
+            <input type="number" id="productPrice" class="form-input" placeholder="Enter price" min="0" step="100">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select id="productCategory" class="form-select">
+              <option value="Traditional">Traditional Wear</option>
+              <option value="Formal">Formal Wear</option>
+              <option value="Casual">Casual Wear</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Custom">Custom Designs</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea id="productDescription" class="form-textarea" placeholder="Enter product description" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Product Image</label>
+            <div class="file-input">
+              <input type="file" id="productImageUpload" accept="image/*" onchange="previewImage(event)">
+              <label for="productImageUpload" class="file-input-label">
+                <i class="fas fa-upload"></i> Upload Product Image
+              </label>
+            </div>
+            <div class="file-preview" id="imagePreview">
+              <img id="previewImage" src="" alt="Preview">
+            </div>
+            <input type="hidden" id="productImageBase64">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stock Quantity</label>
+            <input type="number" id="productStock" class="form-input" placeholder="Enter stock quantity" value="10" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tags (comma separated)</label>
+            <input type="text" id="productTags" class="form-input" placeholder="e.g., premium, new, limited">
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn btn-success" onclick="saveProduct()">
+              <i class="fas fa-save"></i> Save Product
+            </button>
+            <button class="btn btn-secondary" onclick="hideAddProductForm()">
+              Cancel
+            </button>
+          </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="admin-table-container">
+          <div class="chart-header">
+            <h3 class="chart-title">All Products</h3>
+            <div class="action-buttons">
+              <button class="btn btn-secondary btn-small" onclick="exportProducts()">
+                <i class="fas fa-download"></i> Export
+              </button>
+            </div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Rating</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsTable">
+                <!-- Products loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Orders Section -->
+      <section id="orders" class="admin-section">
+        <div class="section-header">
+          <h1 class="section-title">Order Management</h1>
+          <div class="action-buttons">
+            <button class="btn btn-secondary btn-small" onclick="filterOrders('all')">All</button>
+            <button class="btn btn-secondary btn-small" onclick="filterOrders('pending')">Pending</button>
+            <button class="btn btn-secondary btn-small" onclick="filterOrders('processing')">Processing</button>
+            <button class="btn btn-secondary btn-small" onclick="filterOrders('completed')">Completed</button>
+          </div>
+        </div>
+
+        <div class="admin-table-container">
+          <div style="overflow-x: auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTable">
+                <!-- Orders loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Customers Section -->
+      <section id="customers" class="admin-section">
+        <div class="section-header">
+          <h1 class="section-title">Customer Management</h1>
+          <button class="btn btn-primary btn-small" onclick="exportCustomers()">
+            <i class="fas fa-download"></i> Export
+          </button>
+        </div>
+
+        <div class="admin-table-container">
+          <div style="overflow-x: auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Orders</th>
+                  <th>Spent</th>
+                  <th>Joined</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customersTable">
+                <!-- Customers loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Job Applications Section -->
+      <section id="applications" class="admin-section">
+        <div class="section-header">
+          <h1 class="section-title">Job Applications</h1>
+          <div class="action-buttons">
+            <button class="btn btn-secondary btn-small" onclick="filterApplications('all')">All</button>
+            <button class="btn btn-secondary btn-small" onclick="filterApplications('pending')">Pending</button>
+            <button class="btn btn-secondary btn-small" onclick="filterApplications('reviewing')">Reviewing</button>
+            <button class="btn btn-secondary btn-small" onclick="filterApplications('approved')">Approved</button>
+          </div>
+        </div>
+
+        <!-- Applications List -->
+        <div id="applicationsList">
+          <!-- Applications loaded dynamically -->
+        </div>
+
+        <div id="noApplicationsMessage" style="text-align: center; padding: 40px;">
+          <div style="font-size: 4rem; color: var(--text-gray); margin-bottom: 20px;">📋</div>
+          <h3 style="color: var(--text-light); margin-bottom: 10px;">No Job Applications Yet</h3>
+          <p style="color: var(--text-gray); margin-bottom: 20px;">Job applications from users will appear here.</p>
+        </div>
+      </section>
+
+      <!-- Messages Section -->
+      <section id="messages" class="admin-section">
+        <div class="section-header">
+          <h1 class="section-title">Message Inbox</h1>
+          <div class="action-buttons">
+            <button class="btn btn-secondary btn-small" onclick="filterMessages('all')">All</button>
+            <button class="btn btn-secondary btn-small" onclick="filterMessages('unread')">Unread</button>
+            <button class="btn btn-secondary btn-small" onclick="filterMessages('read')">Read</button>
+          </div>
+        </div>
+
+        <div class="admin-table-container">
+          <div style="overflow-x: auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Service</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="messagesTable">
+                <!-- Messages loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analytics Section -->
+      <section id="analytics" class="admin-section">
+        <div class="section-header">
+          <h1 class="section-title">Advanced Analytics</h1>
+          <div class="action-buttons">
+            <button class="btn btn-secondary btn-small" onclick="generateReport('daily')">Daily</button>
+            <button class="btn btn-secondary btn-small" onclick="generateReport('weekly')">Weekly</button>
+            <button class="btn btn-secondary btn-small" onclick="generateReport('monthly')">Monthly</button>
+          </div>
+        </div>
+
+        <!-- Analytics Charts Grid -->
+        <div class="charts-grid">
+          <div class="chart-container" style="height: 300px;">
+            <div class="chart-header">
+              <h3 class="chart-title">Customer Growth</h3>
+            </div>
+            <canvas id="customerGrowthChart"></canvas>
+          </div>
+
+          <div class="chart-container">
+            <div class="chart-header">
+              <h3 class="chart-title">Top Categories</h3>
+            </div>
+            <canvas id="categoriesChart"></canvas>
+          </div>
+
+          <div class="chart-container large">
+            <div class="chart-header">
+              <h3 class="chart-title">Sales Funnel</h3>
+            </div>
+            <canvas id="salesFunnelChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <h3>Conversion Rate</h3>
+            <div class="stat-value" id="conversionRate">0%</div>
+            <div class="stat-change" id="conversionChange">No data yet</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-shopping-cart"></i>
+            </div>
+            <h3>Avg. Order Value</h3>
+            <div class="stat-value currency" id="avgOrderValue">₦0</div>
+            <div class="stat-change" id="avgOrderChange">No data yet</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-user-check"></i>
+            </div>
+            <h3>Customer Retention</h3>
+            <div class="stat-value" id="retentionRate">0%</div>
+            <div class="stat-change" id="retentionChange">No data yet</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-star"></i>
+            </div>
+            <h3>Customer Satisfaction</h3>
+            <div class="stat-value" id="satisfactionRate">0/5</div>
+            <div class="stat-change" id="satisfactionChange">No data yet</div>
+          </div>
+        </div>
+
+        <!-- Top Products -->
+        <div class="admin-table-container">
+          <h3 style="color: var(--primary-gold); margin-bottom: 20px;">Top Performing Products</h3>
+          <div style="overflow-x: auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Sales</th>
+                  <th>Revenue</th>
+                  <th>Stock</th>
+                  <th>Conversion</th>
+                  <th>Rating</th>
+                </tr>
+              </thead>
+              <tbody id="topProductsTable">
+                <!-- Top products loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Section -->
+      <section id="settings" class="admin-section">
+        <div class="section-header">
+          <h1 class="section-title">Settings</h1>
+        </div>
+
+        <div class="admin-form">
+          <h3 style="color: var(--primary-gold); margin-bottom: 20px;">General Settings</h3>
+          
+          <div class="form-group">
+            <label class="form-label">Business Name</label>
+            <input type="text" id="businessName" class="form-input" value="Emy Creativity Hub">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Business Address</label>
+            <textarea id="businessAddress" class="form-textarea" rows="3">BCG, Keffi, Nasarawa, Nigeria</textarea>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Contact Email</label>
+            <input type="email" id="contactEmail" class="form-input" value="info@emycreativityhub.com">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Contact Phone</label>
+            <input type="text" id="contactPhone" class="form-input" value="+234 907 860 5906">
+          </div>
+
+          <h3 style="color: var(--primary-gold); margin-bottom: 20px; margin-top: 30px;">Bank Details</h3>
+          
+          <div class="form-group">
+            <label class="form-label">Bank Name</label>
+            <input type="text" id="bankName" class="form-input" value="Access Bank">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Account Name</label>
+            <input type="text" id="accountName" class="form-input" value="Emy Creativity Hub">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Account Number</label>
+            <input type="text" id="accountNumber" class="form-input" value="0123456789">
+          </div>
+
+          <h3 style="color: var(--primary-gold); margin-bottom: 20px; margin-top: 30px;">Notification Settings</h3>
+          
+          <div class="form-group">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" id="emailNotifications" checked>
+                <label class="form-label" style="margin: 0;">Enable Email Notifications</label>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" id="orderNotifications" checked>
+                <label class="form-label" style="margin: 0;">Enable Order Notifications</label>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" id="applicationNotifications" checked>
+                <label class="form-label" style="margin: 0;">Enable Job Application Notifications</label>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-top: 30px;">
+            <button class="btn btn-success" onclick="saveSettings()">
+              <i class="fas fa-save"></i> Save Settings
+            </button>
+            <button class="btn btn-secondary" onclick="resetSettings()">
+              <i class="fas fa-undo"></i> Reset to Default
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- View Application Modal -->
+  <div id="viewApplicationModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('viewApplicationModal')">&times;</button>
+      <h2 class="section-title" style="margin-bottom: 20px;">Job Application Details</h2>
+      <div id="applicationDetails">
+        <!-- Application details loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- View Order Modal -->
+  <div id="viewOrderModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('viewOrderModal')">&times;</button>
+      <h2 class="section-title" style="margin-bottom: 20px;">Order Details</h2>
+      <div id="orderDetails">
+        <!-- Order details loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- View Details Modal -->
+  <div id="viewModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fas fa-credit-card"></i> Payment Details
+        </h3>
+        <button class="modal-close" onclick="closeModal('viewModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="paymentDetailsContent">
+        <!-- Payment details will be loaded here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Refund Modal -->
+  <div id="refundModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fas fa-undo"></i> Process Refund
+        </h3>
+        <button class="modal-close" onclick="closeModal('refundModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="refundForm" onsubmit="processRefund(event)">
+          <input type="hidden" id="refundTransactionRef">
+          
+          <div style="margin-bottom: 15px;">
+            <label style="color: #94a3b8; font-size: 14px; display: block; margin-bottom: 5px;">
+              Transaction Reference
+            </label>
+            <input type="text" id="refundTransactionRefDisplay" readonly 
+                   style="width: 100%; padding: 10px; background: #0f172a; border: 1px solid #334155; 
+                          border-radius: 6px; color: #ffffff;">
+          </div>
+          
+          <div style="margin-bottom: 15px;">
+            <label style="color: #94a3b8; font-size: 14px; display: block; margin-bottom: 5px;">
+              Original Amount
+            </label>
+            <input type="text" id="originalAmount" readonly 
+                   style="width: 100%; padding: 10px; background: #0f172a; border: 1px solid #334155; 
+                          border-radius: 6px; color: #ffffff;">
+          </div>
+          
+          <div style="margin-bottom: 15px;">
+            <label style="color: #94a3b8; font-size: 14px; display: block; margin-bottom: 5px;">
+              Refund Amount *
+            </label>
+            <input type="number" id="refundAmount" name="refund_amount" step="0.01" min="0.01" required
+                   style="width: 100%; padding: 10px; background: #0f172a; border: 1px solid #334155; 
+                          border-radius: 6px; color: #ffffff;">
+            <small style="color: #64748b; font-size: 12px;">Enter amount to refund</small>
+          </div>
+          
+          <div style="margin-bottom: 20px;">
+            <label style="color: #94a3b8; font-size: 14px; display: block; margin-bottom: 5px;">
+              Refund Reason *
+            </label>
+            <textarea name="refund_reason" rows="3" required
+                      style="width: 100%; padding: 10px; background: #0f172a; border: 1px solid #334155; 
+                             border-radius: 6px; color: #ffffff; resize: vertical;"
+                      placeholder="Enter reason for refund..."></textarea>
+          </div>
+          
+          <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn-filter" style="background: #ef4444; color: white;">
+              <i class="fas fa-undo"></i> Process Refund
+            </button>
+            <button type="button" class="btn-reset" onclick="closeModal('refundModal')">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== GLOBAL VARIABLES =====
+    let products = [];
+    let orders = [];
+    let messages = [];
+    let users = [];
+    let jobApplications = [];
+    let payments = [];
+    let filteredPayments = [];
+    let currentAdmin = null;
+    let charts = {
+      revenue: null,
+      orders: null,
+      performance: null,
+      customerGrowth: null,
+      categories: null,
+      salesFunnel: null
+    };
+    let currentChartPeriods = {
+      revenue: 'month',
+      performance: 'month'
+    };
+    let chartInitialized = false;
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', function() {
+      // Check if user is logged in as admin
+      const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      const userRole = localStorage.getItem('userRole');
+      
+      // Show login popup instead of redirecting if not admin
+      if (!currentUser || userRole !== 'admin') {
+        showLoginModal();
+        return;
+      }
+      
+      currentAdmin = currentUser;
+      
+      // Set admin info
+      document.getElementById('adminName').textContent = currentAdmin.name;
+      document.getElementById('adminAvatar').textContent = currentAdmin.name.charAt(0).toUpperCase();
+      
+      // Set current date
+      const now = new Date();
+      document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      
+      // Load data
+      loadData();
+      
+      // Initialize dashboard immediately
+      showSection('dashboard');
+    });
+
+    // ===== LOGIN MODAL FUNCTIONS =====
+    function showLoginModal() {
+      document.getElementById('loginModal').style.display = 'flex';
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').style.display = 'none';
+    }
+
+    function adminLogin() {
+      const username = document.getElementById('loginUsername').value;
+      const password = document.getElementById('loginPassword').value;
+      
+      // Check admin credentials (in real app, this would be server-side)
+      if (username === 'admin' && password === 'admin123') {
+        // Create admin user object
+        const adminUser = {
+          name: 'Administrator',
+          email: 'admin@emycreativityhub.com',
+          username: 'admin',
+          role: 'admin',
+          joinDate: new Date().toLocaleDateString()
+        };
+        
+        // Store in localStorage
+        localStorage.setItem('currentUser', JSON.stringify(adminUser));
+        localStorage.setItem('userRole', 'admin');
+        
+        currentAdmin = adminUser;
+        
+        // Update UI
+        document.getElementById('adminName').textContent = currentAdmin.name;
+        document.getElementById('adminAvatar').textContent = currentAdmin.name.charAt(0).toUpperCase();
+        
+        // Close login modal
+        closeLoginModal();
+        
+        // Load data
+        loadData();
+        showSection('dashboard');
+        
+        showToast('Login successful!', 'success');
+      } else {
+        showToast('Invalid credentials! Try admin/admin123', 'error');
+      }
+    }
+
+    function goToMainSite() {
+      // Clear any admin session first
+      localStorage.removeItem('currentUser');
+      localStorage.removeItem('userRole');
+      window.location.href = 'index.html';
+    }
+
+    function goToSite() {
+      window.location.href = 'index.html';
+    }
+
+    // ===== NAVIGATION FUNCTIONS =====
+    function showSection(sectionId) {
+      // Hide all sections
+      document.querySelectorAll('.admin-section').forEach(section => {
+        section.classList.remove('active');
+      });
+      
+      // Show selected section
+      const targetSection = document.getElementById(sectionId);
+      targetSection.classList.add('active');
+      
+      // Update active nav item
+      document.querySelectorAll('.admin-nav-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      
+      // Find and activate the clicked item
+      const navItems = document.querySelectorAll('.admin-nav-item');
+      navItems.forEach(item => {
+        if (item.getAttribute('onclick') && item.getAttribute('onclick').includes(sectionId)) {
+          item.classList.add('active');
+        }
+      });
+      
+      // Load section data
+      switch(sectionId) {
+        case 'dashboard':
+          loadDashboard();
+          break;
+        case 'products':
+          loadProducts();
+          break;
+        case 'orders':
+          loadOrders();
+          break;
+        case 'customers':
+          loadCustomers();
+          break;
+        case 'applications':
+          loadJobApplications();
+          break;
+        case 'messages':
+          loadMessages();
+          break;
+        case 'payments':
+          loadPayments();
+          break;
+        case 'analytics':
+          loadAnalytics();
+          break;
+        case 'settings':
+          loadSettings();
+          break;
+      }
+      
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('userRole');
+        window.location.href = 'index.html';
+      }
+    }
+
+        // ===== DATA FUNCTIONS =====
+    function loadData() {
+      // Load data from localStorage
+      const savedProducts = localStorage.getItem('emyProducts');
+      const savedOrders = localStorage.getItem('emyOrders');
+      const savedMessages = localStorage.getItem('emyMessages');
+      const savedUsers = localStorage.getItem('emyUsers');
+      const savedJobApplications = localStorage.getItem('emyJobApplications');
+      const savedPayments = localStorage.getItem('emyPayments');
+
+      if (savedProducts) products = JSON.parse(savedProducts);
+      if (savedOrders) orders = JSON.parse(savedOrders);
+      if (savedMessages) messages = JSON.parse(savedMessages);
+      if (savedUsers) users = JSON.parse(savedUsers);
+      if (savedJobApplications) jobApplications = JSON.parse(savedJobApplications);
+      if (savedPayments) payments = JSON.parse(savedPayments);
+      
+      // If no data exists, initialize with empty arrays
+      if (!products) products = [];
+      if (!orders) orders = []; // REMOVED fictional orders generation
+      if (!messages) messages = [];
+      if (!users) users = [];
+      if (!jobApplications) jobApplications = [];
+      if (!payments) payments = [];
+      
+      // REMOVED: No more generating sample payments - only real data
+      // The payments will be generated from actual orders when needed
+      
+      saveData();
+    }
+
+        // ===== PAYMENTS FUNCTIONS =====
+    function loadPayments() {
+      // Show loading
+      document.getElementById('paymentsLoading').style.display = 'block';
+      document.getElementById('paymentsContent').style.display = 'none';
+      document.getElementById('paymentsEmpty').style.display = 'none';
+      
+      // Process REAL payments data from orders
+      generatePaymentsFromOrders();
+      
+      filteredPayments = [...payments];
+      updatePaymentsUI();
+      
+      // Hide loading, show content
+      document.getElementById('paymentsLoading').style.display = 'none';
+      document.getElementById('paymentsContent').style.display = 'block';
+      
+      // Show empty state if no payments
+      if (filteredPayments.length === 0) {
+        document.getElementById('paymentsEmpty').style.display = 'block';
+      }
+    }
+
+        function generatePaymentsFromOrders() {
+      payments = [];
+      
+      if (orders.length === 0) {
+        // No orders, so no payments
+        return;
+      }
+      
+      // Process each order into a payment transaction
+      orders.forEach((order, index) => {
+        // Determine payment status based on order status
+        let paymentStatus = 'pending';
+        let paymentMethod = 'cash'; // Default
+        
+        if (order.status === 'Completed') {
+          paymentStatus = 'success';
+          // Try to determine payment method from order data
+          if (order.paymentMethod) {
+            paymentMethod = order.paymentMethod.toLowerCase();
+          } else if (order.total > 0) {
+            paymentMethod = 'paystack'; // Assume online payment for paid orders
+          }
+        } else if (order.status === 'Cancelled') {
+          paymentStatus = 'failed';
+        } else if (order.status === 'Refunded') {
+          paymentStatus = 'refunded';
+        }
+        
+        const orderDate = new Date(order.date || new Date());
+        
+        const payment = {
+          id: index + 1,
+          transaction_ref: `TXN-${orderDate.getFullYear()}${String(orderDate.getMonth() + 1).padStart(2, '0')}${String(orderDate.getDate()).padStart(2, '0')}-${String(index + 1).padStart(4, '0')}`,
+          order_ref: order.id,
+          customer_name: order.customer,
+          customer_email: order.customerEmail,
+          amount: order.total || 0,
+          payment_method: paymentMethod,
+          payment_method_display: formatPaymentMethod(paymentMethod),
+          status: paymentStatus,
+          status_display: formatStatus(paymentStatus),
+          date: orderDate.toISOString(),
+          formatted_date: orderDate.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          }),
+          formatted_time: orderDate.toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit'
+          }),
+          gateway: paymentMethod === 'paystack' ? 'Paystack' : 
+                  paymentMethod === 'bank_transfer' ? 'Bank Transfer' : 
+                  'Cash on Delivery',
+          notes: order.status === 'Refunded' ? 'Refund processed' : '',
+          refund_amount: order.status === 'Refunded' ? (order.total || 0) : 0
+        };
+        
+        payments.push(payment);
+      });
+      
+      // Also add any payment-specific data from localStorage
+      const savedPayments = JSON.parse(localStorage.getItem('emyPayments') || '[]');
+      if (savedPayments.length > 0) {
+        // Merge saved payments with order-based payments
+        payments = [...payments, ...savedPayments];
+      }
+      
+      // Remove duplicates based on transaction_ref
+      const uniqueRefs = new Set();
+      payments = payments.filter(payment => {
+        if (uniqueRefs.has(payment.transaction_ref)) {
+          return false;
+        }
+        uniqueRefs.add(payment.transaction_ref);
+        return true;
+      });
+      
+      // Sort by date (newest first)
+      payments.sort((a, b) => new Date(b.date) - new Date(a.date));
+      
+      // Save the combined payments data
+      localStorage.setItem('emyPayments', JSON.stringify(payments));
+    }
+
+    function formatPaymentMethod(method) {
+      const methods = {
+        'paystack': 'Paystack',
+        'bank_transfer': 'Bank Transfer',
+        'cash': 'Cash on Delivery',
+        'card': 'Card Payment'
+      };
+      return methods[method] || method.charAt(0).toUpperCase() + method.slice(1);
+    }
+
+    function formatStatus(status) {
+      const statuses = {
+        'pending': 'Pending',
+        'success': 'Success',
+        'failed': 'Failed',
+        'refunded': 'Refunded'
+      };
+      return statuses[status] || status.charAt(0).toUpperCase() + status.slice(1);
+    }
+
+    function updatePaymentsUI() {
+      updatePaymentStats();
+      updatePaymentsTable();
+    }
+
+    function updatePaymentStats() {
+      // Calculate REAL stats from orders
+      const totalOrders = orders.length;
+      const totalAmount = orders.reduce((sum, order) => sum + order.total, 0);
+      const successOrders = orders.filter(order => order.status === 'Completed');
+      const successAmount = successOrders.reduce((sum, order) => sum + order.total, 0);
+      const pendingOrders = orders.filter(order => order.status === 'Pending');
+      const refundedOrders = orders.filter(order => order.status === 'Refunded');
+      const refundedAmount = refundedOrders.reduce((sum, order) => sum + order.total, 0);
+      
+      document.getElementById('totalPayments').textContent = totalOrders;
+      document.getElementById('totalAmount').textContent = `₦${formatCurrency(totalAmount)}`;
+      document.getElementById('successAmount').textContent = `₦${formatCurrency(successAmount)}`;
+      document.getElementById('pendingCount').textContent = pendingOrders.length;
+      document.getElementById('totalRefunds').textContent = `₦${formatCurrency(refundedAmount)}`;
+    }
+
+    function updatePaymentsTable() {
+      const tbody = document.getElementById('paymentsTableBody');
+      const emptyState = document.getElementById('paymentsEmpty');
+      
+      if (filteredPayments.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      
+      let html = '';
+      filteredPayments.forEach(payment => {
+        // Get corresponding order for additional details
+        const order = orders.find(o => o.id === payment.order_ref);
+        
+        html += `
+          <tr>
+            <td><strong>${payment.transaction_ref}</strong></td>
+            <td>${payment.order_ref}</td>
+            <td>
+              <div>${payment.customer_name}</div>
+              <small style="color: var(--text-gray);">${payment.customer_email}</small>
+            </td>
+            <td class="amount">₦${formatCurrency(payment.amount)}</td>
+            <td>${payment.payment_method_display}</td>
+            <td>
+              <span class="badge badge-${payment.status}">
+                ${payment.status_display}
+              </span>
+            </td>
+            <td>
+              <div>${payment.formatted_date}</div>
+              <small style="color: var(--text-gray);">${payment.formatted_time}</small>
+            </td>
+            <td>
+              <div class="table-actions">
+                <button class="btn-action btn-view" onclick="viewPaymentDetails('${payment.transaction_ref}')">
+                  <i class="fas fa-eye"></i> View
+                </button>
+                ${payment.status === 'success' && payment.status !== 'refunded' ? `
+                  <button class="btn-action btn-refund" onclick="showRefundModal('${payment.transaction_ref}', ${payment.amount})">
+                    <i class="fas fa-undo"></i> Refund
+                  </button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+      
+      tbody.innerHTML = html;
+    }
+
+    function viewPaymentDetails(transactionRef) {
+      const payment = payments.find(p => p.transaction_ref === transactionRef);
+      if (!payment) return;
+      
+      const order = orders.find(o => o.id === payment.order_ref);
+      
+      let itemsHtml = '';
+      if (order && order.items) {
+        order.items.forEach(item => {
+          itemsHtml += `
+            <div style="margin-bottom: 10px; padding: 10px; background: var(--bg-dark); border-radius: 10px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                <span style="font-weight: 600;">${item.name}</span>
+                <span>₦${formatCurrency(item.price)} x ${item.quantity}</span>
+              </div>
+              <div style="text-align: right; color: var(--primary-gold); font-weight: bold;">
+                Subtotal: ₦${formatCurrency(item.price * item.quantity)}
+              </div>
+            </div>
+          `;
+        });
+      }
+      
+      const content = document.getElementById('paymentDetailsContent');
+      content.innerHTML = `
+        <div style="display: grid; gap: 15px;">
+          <div style="background: var(--bg-dark); padding: 15px; border-radius: 10px;">
+            <div style="color: var(--text-gray); font-size: 12px; margin-bottom: 5px;">Transaction Reference</div>
+            <div style="color: var(--primary-gold); font-weight: 600; font-family: monospace;">${payment.transaction_ref}</div>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+            <div style="background: var(--bg-dark); padding: 15px; border-radius: 10px;">
+              <div style="color: var(--text-gray); font-size: 12px; margin-bottom: 5px;">Order Reference</div>
+              <div style="color: var(--text-light); font-weight: 600;">${payment.order_ref}</div>
+            </div>
+            
+            <div style="background: var(--bg-dark); padding: 15px; border-radius: 10px;">
+              <div style="color: var(--text-gray); font-size: 12px; margin-bottom: 5px;">Amount</div>
+              <div style="color: var(--primary-gold); font-weight: 600; font-size: 18px;">₦${formatCurrency(payment.amount)}</div>
+            </div>
+            
+            <div style="background: var(--bg-dark); padding: 15px; border-radius: 10px;">
+              <div style="color: var(--text-gray); font-size: 12px; margin-bottom: 5px;">Customer</div>
+              <div style="color: var(--text-light); font-weight: 600;">${payment.customer_name}</div>
+              <div style="color: var(--text-gray); font-size: 12px;">${payment.customer_email}</div>
+            </div>
+            
+            <div style="background: var(--bg-dark); padding: 15px; border-radius: 10px;">
+              <div style="color: var(--text-gray); font-size: 12px; margin-bottom: 5px;">Payment Method</div>
+              <div style="color: var(--text-light); font-weight: 600;">${payment.payment_method_display}</div>
+            </div>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+            <div style="background: var(--bg-dark); padding: 15px; border-radius: 10px;">
+              <div style="color: var(--text-gray); font-size: 12px; margin-bottom: 5px;">Status</div>
+              <span class="badge badge-${payment.status}">
+                ${payment.status_display}
+              </span>
+            </div>
+            
+            <div style="background: var(--bg-dark); padding: 15px; border-radius: 10px;">
+              <div style="color: var(--text-gray); font-size: 12px; margin-bottom: 5px;">Date</div>
+              <div style="color: var(--text-light); font-weight: 600;">${payment.formatted_date} ${payment.formatted_time}</div>
+            </div>
+          </div>
+          
+          ${order ? `
+            <div style="background: var(--bg-dark); padding: 15px; border-radius: 10px;">
+              <div style="color: var(--primary-gold); font-weight: 600; margin-bottom: 10px;">Order Items</div>
+              ${itemsHtml}
+              <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(212, 175, 55, 0.2);">
+                <div style="display: flex; justify-content: space-between; font-size: 1.2rem;">
+                  <strong>Order Total:</strong>
+                  <strong style="color: var(--primary-gold);">₦${formatCurrency(order.total)}</strong>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+          
+          ${payment.notes ? `
+            <div style="background: var(--bg-dark); padding: 15px; border-radius: 10px;">
+              <div style="color: var(--text-gray); font-size: 12px; margin-bottom: 5px;">Notes</div>
+              <div style="color: var(--text-light); font-size: 14px;">${payment.notes}</div>
+            </div>
+          ` : ''}
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          ${payment.status === 'success' && payment.status !== 'refunded' ? `
+            <button class="btn btn-primary" onclick="showRefundModal('${payment.transaction_ref}', ${payment.amount})">
+              <i class="fas fa-undo"></i> Process Refund
+            </button>
+          ` : ''}
+          <button class="btn btn-secondary" onclick="closeModal('viewModal')">
+            Close
+          </button>
+        </div>
+      `;
+      
+      document.getElementById('viewModal').style.display = 'flex';
+    }
+
+    function processRefund(event) {
+      event.preventDefault();
+      
+      const transactionRef = document.getElementById('refundTransactionRef').value;
+      const refundAmount = parseFloat(document.getElementById('refundAmount').value);
+      const refundReason = event.target.refund_reason.value;
+      
+      if (!confirm(`Are you sure you want to refund ₦${formatCurrency(refundAmount)}?`)) {
+        return;
+      }
+      
+      // Update payment status
+      const paymentIndex = payments.findIndex(p => p.transaction_ref === transactionRef);
+      if (paymentIndex !== -1) {
+        payments[paymentIndex].status = 'refunded';
+        payments[paymentIndex].status_display = 'Refunded';
+        payments[paymentIndex].notes = `Refund: ₦${formatCurrency(refundAmount)} - ${refundReason}\nProcessed on: ${new Date().toLocaleString()}`;
+        
+        // Update corresponding order status
+        const orderId = payments[paymentIndex].order_ref;
+        const orderIndex = orders.findIndex(o => o.id === orderId);
+        if (orderIndex !== -1) {
+          orders[orderIndex].status = 'Refunded';
+        }
+        
+        // Save to localStorage
+        localStorage.setItem('emyPayments', JSON.stringify(payments));
+        localStorage.setItem('emyOrders', JSON.stringify(orders));
+        
+        // Update UI
+        updatePaymentsUI();
+        
+        // Show success message
+        alert('Refund processed successfully!');
+        closeModal('refundModal');
+      }
+    }
+
+    function refreshPayments() {
+      // Regenerate payments from current orders
+      generatePaymentsFromOrders();
+      filteredPayments = [...payments];
+      updatePaymentsUI();
+      showToast('Payments data refreshed with latest orders', 'success');
+    }
+
+    function exportPayments(format) {
+      // Prepare data for export
+      const exportData = filteredPayments.map(payment => ({
+        'Transaction ID': payment.transaction_ref,
+        'Order ID': payment.order_ref,
+        'Customer': payment.customer_name,
+        'Email': payment.customer_email,
+        'Amount': `₦${formatCurrency(payment.amount)}`,
+        'Method': payment.payment_method_display,
+        'Status': payment.status_display,
+        'Date': payment.formatted_date,
+        'Time': payment.formatted_time
+      }));
+      
+      if (format === 'csv') {
+        // Convert to CSV
+        const headers = Object.keys(exportData[0] || {});
+        const csv = [
+          headers.join(','),
+          ...exportData.map(row => headers.map(header => JSON.stringify(row[header])).join(','))
+        ].join('\n');
+        
+        // Create download link
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `payments_${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      }
+      
+      showToast(`Exported ${filteredPayments.length} payments as ${format.toUpperCase()}`, 'success');
+    }
+
+    // Helper function for currency formatting
+    function formatCurrency(amount) {
+      return amount.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    // ===== DASHBOARD FUNCTIONS =====
+    function loadDashboard() {
+      // Calculate stats from REAL data
+      const totalRevenue = orders.reduce((sum, order) => sum + order.total, 0);
+      const totalOrdersCount = orders.length;
+      const totalCustomers = users.filter(u => u.role === 'user').length;
+      const totalApplicationsCount = jobApplications.length;
+      const pendingApplications = jobApplications.filter(app => app.status === 'pending').length;
+      
+      // Update dashboard stats
+      document.getElementById('totalRevenue').textContent = `₦${totalRevenue.toLocaleString()}`;
+      document.getElementById('totalOrders').textContent = totalOrdersCount;
+      document.getElementById('totalCustomers').textContent = totalCustomers;
+      document.getElementById('totalApplications').textContent = totalApplicationsCount;
+      
+      // Set changes based on real data
+      if (totalRevenue === 0) {
+        document.getElementById('revenueChange').textContent = 'No revenue data';
+        document.getElementById('revenueChange').className = 'stat-change';
+      } else {
+        document.getElementById('revenueChange').textContent = 'Revenue tracked';
+        document.getElementById('revenueChange').className = 'stat-change positive';
+      }
+      
+      if (totalOrdersCount === 0) {
+        document.getElementById('ordersChange').textContent = 'No orders yet';
+        document.getElementById('ordersChange').className = 'stat-change';
+      } else {
+        document.getElementById('ordersChange').textContent = `${orders.filter(o => o.status === 'Completed').length} completed`;
+        document.getElementById('ordersChange').className = 'stat-change positive';
+      }
+      
+      if (totalCustomers === 0) {
+        document.getElementById('customersChange').textContent = 'No customers yet';
+        document.getElementById('customersChange').className = 'stat-change';
+      } else {
+        document.getElementById('customersChange').textContent = `${totalCustomers} registered`;
+        document.getElementById('customersChange').className = 'stat-change positive';
+      }
+      
+      document.getElementById('applicationsChange').textContent = `${pendingApplications} pending review`;
+      document.getElementById('applicationsChange').className = `stat-change ${pendingApplications > 0 ? 'positive' : ''}`;
+      
+      // Load charts with REAL data
+      setTimeout(loadCharts, 100);
+      
+      // Load recent orders
+      loadRecentOrders();
+    }
+
+    function loadCharts() {
+      // Destroy existing charts
+      Object.values(charts).forEach(chart => {
+        if (chart) chart.destroy();
+      });
+      
+      // Revenue Chart - Only show if there's data
+      const revenueCtx = document.getElementById('revenueChart');
+      if (revenueCtx) {
+        const revenueData = getChartData('revenue', currentChartPeriods.revenue);
+        
+        if (revenueData.values.some(v => v > 0)) {
+          charts.revenue = new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+              labels: revenueData.labels,
+              datasets: [{
+                label: 'Revenue',
+                data: revenueData.values,
+                borderColor: '#d4af37',
+                backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#d4af37',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  labels: {
+                    color: '#aaaaaa'
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: {
+                    color: 'rgba(255, 255, 255, 0.1)'
+                  },
+                  ticks: {
+                    color: '#aaaaaa'
+                  }
+                },
+                y: {
+                  beginAtZero: true,
+                  grid: {
+                    color: 'rgba(255, 255, 255, 0.1)'
+                  },
+                  ticks: {
+                    color: '#aaaaaa',
+                    callback: function(value) {
+                      return '₦' + value.toLocaleString();
+                    }
+                  }
+                }
+              }
+            }
+          });
+        } else {
+          // Show "No Data" message
+          revenueCtx.parentElement.innerHTML += `
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--text-gray);">
+              <i class="fas fa-chart-line" style="font-size: 3rem; margin-bottom: 10px;"></i>
+              <p>No revenue data available</p>
+              <p style="font-size: 0.8rem;">Start making sales to see revenue charts</p>
+            </div>
+          `;
+        }
+      }
+      
+      // Orders Chart (Doughnut) - Only show if there's data
+      const ordersCtx = document.getElementById('ordersChart');
+      if (ordersCtx) {
+        const ordersData = getOrderStatusData();
+        
+        if (ordersData.values.some(v => v > 0)) {
+          charts.orders = new Chart(ordersCtx, {
+            type: 'doughnut',
+            data: {
+              labels: ordersData.labels,
+              datasets: [{
+                data: ordersData.values,
+                backgroundColor: [
+                  'rgba(255, 152, 0, 0.8)',
+                  'rgba(33, 150, 243, 0.8)',
+                  'rgba(76, 175, 80, 0.8)',
+                  'rgba(244, 67, 54, 0.8)'
+                ],
+                borderColor: [
+                  '#FF9800',
+                  '#2196F3',
+                  '#4CAF50',
+                  '#F44336'
+                ],
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: 'right',
+                  labels: {
+                    color: '#aaaaaa',
+                    padding: 20,
+                    boxWidth: 15,
+                    font: {
+                      size: 11
+                    }
+                  }
+                }
+              },
+              cutout: '65%'
+            }
+          });
+        } else {
+          // Show "No Data" message
+          ordersCtx.parentElement.innerHTML += `
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--text-gray);">
+              <i class="fas fa-shopping-bag" style="font-size: 3rem; margin-bottom: 10px;"></i>
+              <p>No orders yet</p>
+              <p style="font-size: 0.8rem;">When orders are placed, they'll appear here</p>
+            </div>
+          `;
+        }
+      }
+      
+      // Performance Chart - Only show if there's data
+      const performanceCtx = document.getElementById('performanceChart');
+      if (performanceCtx) {
+        const performanceData = getPerformanceData();
+        
+        if (performanceData.orders.some(v => v > 0) || performanceData.revenue.some(v => v > 0)) {
+          charts.performance = new Chart(performanceCtx, {
+            type: 'bar',
+            data: {
+              labels: performanceData.labels,
+              datasets: [
+                {
+                  label: 'Orders',
+                  data: performanceData.orders,
+                  backgroundColor: 'rgba(212, 175, 55, 0.8)',
+                  borderColor: '#d4af37',
+                  borderWidth: 2
+                },
+                {
+                  label: 'Revenue',
+                  data: performanceData.revenue,
+                  backgroundColor: 'rgba(76, 175, 80, 0.8)',
+                  borderColor: '#4CAF50',
+                  borderWidth: 2
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  labels: {
+                    color: '#aaaaaa'
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: {
+                    color: 'rgba(255, 255, 255, 0.1)'
+                  },
+                  ticks: {
+                    color: '#aaaaaa'
+                  }
+                },
+                y: {
+                  beginAtZero: true,
+                  grid: {
+                    color: 'rgba(255, 255, 255, 0.1)'
+                  },
+                  ticks: {
+                    color: '#aaaaaa',
+                    callback: function(value) {
+                      return '₦' + value.toLocaleString();
+                    }
+                  }
+                }
+              }
+            }
+          });
+        } else {
+          // Show "No Data" message
+          performanceCtx.parentElement.innerHTML += `
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--text-gray);">
+              <i class="fas fa-chart-bar" style="font-size: 3rem; margin-bottom: 10px;"></i>
+              <p>No performance data</p>
+              <p style="font-size: 0.8rem;">Business performance data will appear here</p>
+            </div>
+          `;
+        }
+      }
+      
+      chartInitialized = true;
+    }
+
+    function getChartData(type, period) {
+      const now = new Date();
+      let labels = [];
+      let values = [];
+      
+      if (period === 'month') {
+        // Last 30 days
+        for (let i = 29; i >= 0; i--) {
+          const date = new Date(now);
+          date.setDate(now.getDate() - i);
+          const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          labels.push(dateStr);
+          
+          if (type === 'revenue') {
+            const dayOrders = orders.filter(order => {
+              const orderDate = new Date(order.date);
+              return orderDate.toDateString() === date.toDateString();
+            });
+            values.push(dayOrders.reduce((sum, order) => sum + order.total, 0));
+          }
+        }
+      } else if (period === 'quarter') {
+        // Last 12 weeks
+        for (let i = 11; i >= 0; i--) {
+          const date = new Date(now);
+          date.setDate(now.getDate() - (i * 7));
+          const weekStr = `Week ${Math.floor(i / 4) + 1}`;
+          labels.push(weekStr);
+          
+          if (type === 'revenue') {
+            const weekStart = new Date(date);
+            weekStart.setDate(date.getDate() - date.getDay());
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekStart.getDate() + 6);
+            
+            const weekOrders = orders.filter(order => {
+              const orderDate = new Date(order.date);
+              return orderDate >= weekStart && orderDate <= weekEnd;
+            });
+            values.push(weekOrders.reduce((sum, order) => sum + order.total, 0));
+          }
+        }
+      } else {
+        // Last 12 months
+        for (let i = 11; i >= 0; i--) {
+          const date = new Date(now);
+          date.setMonth(now.getMonth() - i);
+          const monthStr = date.toLocaleDateString('en-US', { month: 'short' });
+          labels.push(monthStr);
+          
+          if (type === 'revenue') {
+            const monthOrders = orders.filter(order => {
+              const orderDate = new Date(order.date);
+              return orderDate.getMonth() === date.getMonth() && orderDate.getFullYear() === date.getFullYear();
+            });
+            values.push(monthOrders.reduce((sum, order) => sum + order.total, 0));
+          }
+        }
+      }
+      
+      return { labels, values };
+    }
+
+    function getOrderStatusData() {
+      const statusCounts = {
+        'Pending': 0,
+        'Processing': 0,
+        'Completed': 0,
+        'Cancelled': 0
+      };
+      
+      orders.forEach(order => {
+        statusCounts[order.status] = (statusCounts[order.status] || 0) + 1;
+      });
+      
+      return {
+        labels: Object.keys(statusCounts),
+        values: Object.values(statusCounts)
+      };
+    }
+
+    function getPerformanceData() {
+      const now = new Date();
+      const labels = [];
+      const ordersData = [];
+      const revenueData = [];
+      
+      // Last 6 months
+      for (let i = 5; i >= 0; i--) {
+        const date = new Date(now);
+        date.setMonth(now.getMonth() - i);
+        const monthStr = date.toLocaleDateString('en-US', { month: 'short' });
+        labels.push(monthStr);
+        
+        const monthOrders = orders.filter(order => {
+          const orderDate = new Date(order.date);
+          return orderDate.getMonth() === date.getMonth() && orderDate.getFullYear() === date.getFullYear();
+        });
+        
+        ordersData.push(monthOrders.length);
+        revenueData.push(monthOrders.reduce((sum, order) => sum + order.total, 0));
+      }
+      
+      return { labels, orders: ordersData, revenue: revenueData };
+    }
+
+    function changeChartPeriod(chartType, period) {
+      currentChartPeriods[chartType] = period;
+      
+      // Update button states
+      const buttons = event.target.parentElement.querySelectorAll('.chart-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      // Reload charts
+      loadCharts();
+    }
+
+    function changePerformancePeriod(period) {
+      // Update button states
+      const buttons = event.target.parentElement.querySelectorAll('.chart-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      // Update performance chart
+      loadCharts();
+    }
+
+    function loadRecentOrders() {
+      const table = document.getElementById('recentOrdersTable');
+      const recentOrders = orders.slice(-5).reverse();
+      
+      if (recentOrders.length === 0) {
+        table.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 40px;">
+              <div style="font-size: 3rem; color: var(--text-gray); margin-bottom: 10px;">📦</div>
+              <p style="color: var(--text-gray);">No recent orders found.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      table.innerHTML = recentOrders.map(order => `
+        <tr>
+          <td>${order.id}</td>
+          <td>
+            <div style="font-weight: 600;">${order.customer}</div>
+            <div style="color: var(--text-gray); font-size: 12px;">${order.customerEmail}</div>
+          </td>
+          <td>₦${order.total.toLocaleString()}</td>
+          <td>
+            <span class="status-badge ${getStatusClass(order.status)}">
+              ${order.status}
+            </span>
+          </td>
+          <td>${order.date}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="action-btn view-btn" onclick="viewOrderDetails('${order.id}')">
+                <i class="fas fa-eye"></i> View
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ===== PRODUCT FUNCTIONS =====
+    function loadProducts() {
+      const table = document.getElementById('productsTable');
+      
+      if (products.length === 0) {
+        table.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 40px;">
+              <div style="font-size: 3rem; color: var(--text-gray); margin-bottom: 10px;">👔</div>
+              <p style="color: var(--text-gray);">No products found. Add your first product!</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      table.innerHTML = products.map(product => `
+        <tr>
+          <td>${product.id}</td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="font-size: 1.5rem; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--bg-dark); border-radius: 10px;">
+                ${product.image || '👔'}
+              </div>
+              <div>
+                <div style="font-weight: 600;">${product.name}</div>
+                <div style="color: var(--text-gray); font-size: 12px;">${product.desc.substring(0, 50)}...</div>
+              </div>
+            </div>
+          </td>
+          <td>${product.category}</td>
+          <td>₦${product.price.toLocaleString()}</td>
+          <td>
+            <span style="color: ${product.stock > 10 ? 'var(--success)' : product.stock > 0 ? 'var(--warning)' : 'var(--danger)'};">
+              ${product.stock || 0}
+            </span>
+          </td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 5px;">
+              <span style="color: var(--primary-gold);">★</span>
+              <span>${product.rating?.toFixed(1) || '4.0'}</span>
+            </div>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="action-btn edit-btn" onclick="editProduct(${product.id})">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+              <button class="action-btn delete-btn" onclick="deleteProduct(${product.id})">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function showAddProductForm() {
+      document.getElementById('addProductForm').style.display = 'block';
+      document.getElementById('productName').focus();
+    }
+
+    function hideAddProductForm() {
+      document.getElementById('addProductForm').style.display = 'none';
+      clearProductForm();
+    }
+
+    function clearProductForm() {
+      document.getElementById('productName').value = '';
+      document.getElementById('productPrice').value = '';
+      document.getElementById('productCategory').value = 'Traditional';
+      document.getElementById('productDescription').value = '';
+      document.getElementById('productImageUpload').value = '';
+      document.getElementById('productImageBase64').value = '';
+      document.getElementById('productStock').value = '10';
+      document.getElementById('productTags').value = '';
+      document.getElementById('imagePreview').style.display = 'none';
+    }
+
+    function previewImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const preview = document.getElementById('previewImage');
+        const previewContainer = document.getElementById('imagePreview');
+        
+        preview.src = e.target.result;
+        previewContainer.style.display = 'block';
+        document.getElementById('productImageBase64').value = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProduct() {
+      const name = document.getElementById('productName').value;
+      const price = document.getElementById('productPrice').value;
+      const category = document.getElementById('productCategory').value;
+      const description = document.getElementById('productDescription').value;
+      const imageBase64 = document.getElementById('productImageBase64').value;
+      const stock = document.getElementById('productStock').value;
+      const tags = document.getElementById('productTags').value;
+
+      if (!name || !price) {
+        alert('Please fill in product name and price');
+        return;
+      }
+
+      const newProduct = {
+        id: products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1,
+        name,
+        price: parseInt(price),
+        category,
+        desc: description,
+        details: description,
+        image: imageBase64 || '👔',
+        stock: parseInt(stock) || 10,
+        rating: 4.0,
+        tags: tags.split(',').map(tag => tag.trim()).filter(tag => tag)
+      };
+
+      products.push(newProduct);
+      saveData();
+      loadProducts();
+      hideAddProductForm();
+      showToast('Product added successfully!', 'success');
+    }
+
+    function editProduct(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      document.getElementById('productName').value = product.name;
+      document.getElementById('productPrice').value = product.price;
+      document.getElementById('productCategory').value = product.category;
+      document.getElementById('productDescription').value = product.desc;
+      document.getElementById('productStock').value = product.stock || 10;
+      document.getElementById('productTags').value = product.tags ? product.tags.join(', ') : '';
+      
+      if (product.image && product.image.startsWith('data:image')) {
+        document.getElementById('previewImage').src = product.image;
+        document.getElementById('imagePreview').style.display = 'block';
+        document.getElementById('productImageBase64').value = product.image;
+      }
+      
+      showAddProductForm();
+      
+      // Change save button to update
+      const saveBtn = document.querySelector('#addProductForm .btn-success');
+      saveBtn.innerHTML = '<i class="fas fa-save"></i> Update Product';
+      saveBtn.onclick = function() { updateProduct(productId); };
+    }
+
+    function updateProduct(productId) {
+      const name = document.getElementById('productName').value;
+      const price = document.getElementById('productPrice').value;
+      const category = document.getElementById('productCategory').value;
+      const description = document.getElementById('productDescription').value;
+      const imageBase64 = document.getElementById('productImageBase64').value;
+      const stock = document.getElementById('productStock').value;
+      const tags = document.getElementById('productTags').value;
+
+      if (!name || !price) {
+        alert('Please fill in product name and price');
+        return;
+      }
+
+      const productIndex = products.findIndex(p => p.id === productId);
+      if (productIndex !== -1) {
+        products[productIndex] = {
+          ...products[productIndex],
+          name,
+          price: parseInt(price),
+          category,
+          desc: description,
+          details: description,
+          image: imageBase64 || products[productIndex].image,
+          stock: parseInt(stock) || 10,
+          tags: tags.split(',').map(tag => tag.trim()).filter(tag => tag)
+        };
+        
+        saveData();
+        loadProducts();
+        hideAddProductForm();
+        showToast('Product updated successfully!', 'success');
+      }
+    }
+
+    function deleteProduct(productId) {
+      if (confirm('Are you sure you want to delete this product?')) {
+        products = products.filter(p => p.id !== productId);
+        saveData();
+        loadProducts();
+        showToast('Product deleted successfully!', 'success');
+      }
+    }
+
+    function exportProducts() {
+      alert('Exporting products data...');
+    }
+
+    // ===== ORDER FUNCTIONS =====
+    function loadOrders() {
+      const table = document.getElementById('ordersTable');
+      
+      if (orders.length === 0) {
+        table.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 40px;">
+              <div style="font-size: 3rem; color: var(--text-gray); margin-bottom: 10px;">📦</div>
+              <p style="color: var(--text-gray);">No orders found.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      table.innerHTML = orders.slice().reverse().map(order => `
+        <tr>
+          <td>${order.id}</td>
+          <td>
+            <div style="font-weight: 600;">${order.customer}</div>
+            <div style="color: var(--text-gray); font-size: 12px;">${order.customerEmail}</div>
+          </td>
+          <td>${order.items.length} items</td>
+          <td>₦${order.total.toLocaleString()}</td>
+          <td>
+            <span class="status-badge ${getStatusClass(order.status)}">
+              ${order.status}
+            </span>
+          </td>
+          <td>${order.date}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="action-btn view-btn" onclick="viewOrderDetails('${order.id}')">
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button class="action-btn edit-btn" onclick="editOrderStatus('${order.id}')">
+                <i class="fas fa-edit"></i> Status
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filterOrders(status) {
+      const table = document.getElementById('ordersTable');
+      let filteredOrders = orders.slice().reverse();
+      
+      if (status !== 'all') {
+        filteredOrders = filteredOrders.filter(order => order.status.toLowerCase() === status.toLowerCase());
+      }
+      
+      if (filteredOrders.length === 0) {
+        table.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 40px;">
+              <div style="font-size: 3rem; color: var(--text-gray); margin-bottom: 10px;">📦</div>
+              <p style="color: var(--text-gray);">No ${status} orders found.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      table.innerHTML = filteredOrders.map(order => `
+        <tr>
+          <td>${order.id}</td>
+          <td>
+            <div style="font-weight: 600;">${order.customer}</div>
+            <div style="color: var(--text-gray); font-size: 12px;">${order.customerEmail}</div>
+          </td>
+          <td>${order.items.length} items</td>
+          <td>₦${order.total.toLocaleString()}</td>
+          <td>
+            <span class="status-badge ${getStatusClass(order.status)}">
+              ${order.status}
+            </span>
+          </td>
+          <td>${order.date}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="action-btn view-btn" onclick="viewOrderDetails('${order.id}')">
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button class="action-btn edit-btn" onclick="editOrderStatus('${order.id}')">
+                <i class="fas fa-edit"></i> Status
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function viewOrderDetails(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      let itemsHtml = '';
+      order.items.forEach(item => {
+        itemsHtml += `
+          <div style="margin-bottom: 10px; padding: 10px; background: var(--bg-dark); border-radius: 10px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+              <span style="font-weight: 600;">${item.name}</span>
+              <span>₦${item.price.toLocaleString()} x ${item.quantity}</span>
+            </div>
+            <div style="text-align: right; color: var(--primary-gold); font-weight: bold;">
+              Subtotal: ₦${(item.price * item.quantity).toLocaleString()}
+            </div>
+          </div>
+        `;
+      });
+
+      const detailsHtml = `
+        <div style="background: var(--bg-dark); padding: 20px; border-radius: var(--border-radius); margin-bottom: 20px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+            <div>
+              <h4 style="color: var(--primary-gold); margin-bottom: 10px;">Order Information</h4>
+              <p><strong>Order ID:</strong> ${order.id}</p>
+              <p><strong>Date:</strong> ${order.date} ${order.time || ''}</p>
+              <p><strong>Status:</strong> <span class="status-badge ${getStatusClass(order.status)}">${order.status}</span></p>
+              <p><strong>Total:</strong> ₦${order.total.toLocaleString()}</p>
+            </div>
+            <div>
+              <h4 style="color: var(--primary-gold); margin-bottom: 10px;">Customer Information</h4>
+              <p><strong>Name:</strong> ${order.customer}</p>
+              <p><strong>Email:</strong> ${order.customerEmail}</p>
+              <p><strong>Phone:</strong> ${order.customerPhone || 'Not provided'}</p>
+              <p><strong>Shipping Address:</strong> ${order.shippingAddress || 'Not specified'}</p>
+            </div>
+          </div>
+          
+          <h4 style="color: var(--primary-gold); margin-bottom: 10px;">Order Items</h4>
+          ${itemsHtml}
+          
+          <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(212, 175, 55, 0.2);">
+            <div style="display: flex; justify-content: space-between; font-size: 1.2rem;">
+              <strong>Total Amount:</strong>
+              <strong style="color: var(--primary-gold);">₦${order.total.toLocaleString()}</strong>
+            </div>
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-primary" onclick="updateOrderStatus('${order.id}', 'Processing')">
+            <i class="fas fa-cog"></i> Mark as Processing
+          </button>
+          <button class="btn btn-success" onclick="updateOrderStatus('${order.id}', 'Completed')">
+            <i class="fas fa-check"></i> Mark as Completed
+          </button>
+          <button class="btn btn-secondary" onclick="closeModal('viewOrderModal')">
+            <i class="fas fa-times"></i> Close
+          </button>
+        </div>
+      `;
+
+      document.getElementById('orderDetails').innerHTML = detailsHtml;
+      document.getElementById('viewOrderModal').style.display = 'flex';
+    }
+
+    function editOrderStatus(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const newStatus = prompt('Enter new status (Pending, Processing, Completed, Cancelled):', order.status);
+      if (newStatus && ['Pending', 'Processing', 'Completed', 'Cancelled'].includes(newStatus)) {
+        updateOrderStatus(orderId, newStatus);
+      }
+    }
+
+    function updateOrderStatus(orderId, status) {
+      const order = orders.find(o => o.id === orderId);
+      if (order) {
+        order.status = status;
+        saveData();
+        loadOrders();
+        if (document.getElementById('dashboard').classList.contains('active')) {
+          loadRecentOrders();
+        }
+        closeModal('viewOrderModal');
+        showToast(`Order status updated to ${status}!`, 'success');
+      }
+    }
+
+    function getStatusClass(status) {
+      switch(status.toLowerCase()) {
+        case 'pending': return 'status-pending';
+        case 'processing': return 'status-processing';
+        case 'completed': return 'status-completed';
+        case 'cancelled': return 'status-cancelled';
+        default: return 'status-pending';
+      }
+    }
+
+    // ===== CUSTOMER FUNCTIONS =====
+    function loadCustomers() {
+      const table = document.getElementById('customersTable');
+      const customers = users.filter(u => u.role === 'user');
+      
+      if (customers.length === 0) {
+        table.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 40px;">
+              <div style="font-size: 3rem; color: var(--text-gray); margin-bottom: 10px;">👥</div>
+              <p style="color: var(--text-gray);">No customers found.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      table.innerHTML = customers.map(user => {
+        const userOrders = orders.filter(o => o.customerEmail === user.email);
+        const totalSpent = userOrders.reduce((sum, order) => sum + order.total, 0);
+        
+        return `
+          <tr>
+            <td>${user.id}</td>
+            <td>
+              <div style="font-weight: 600;">${user.name}</div>
+              <div style="color: var(--text-gray); font-size: 12px;">@${user.username}</div>
+            </td>
+            <td>${user.email}</td>
+            <td>${user.phone || 'N/A'}</td>
+            <td>
+              <div>${userOrders.length} orders</div>
+            </td>
+            <td>
+              <div style="color: var(--primary-gold);">₦${totalSpent.toLocaleString()}</div>
+            </td>
+            <td>${user.joinDate}</td>
+            <td>
+              <div class="action-buttons">
+                <button class="action-btn view-btn" onclick="viewCustomer(${user.id})">
+                  <i class="fas fa-eye"></i> View
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCustomers() {
+      alert('Exporting customer data...');
+    }
+
+    function viewCustomer(userId) {
+      const user = users.find(u => u.id === userId);
+      if (!user) return;
+
+      const userOrders = orders.filter(o => o.customerEmail === user.email);
+      const totalSpent = userOrders.reduce((sum, order) => sum + order.total, 0);
+      const avgOrderValue = userOrders.length > 0 ? totalSpent / userOrders.length : 0;
+      
+      alert(`
+        Customer Details:
+        
+        Name: ${user.name}
+        Username: ${user.username}
+        Email: ${user.email}
+        Phone: ${user.phone || 'N/A'}
+        Joined: ${user.joinDate}
+        
+        Orders: ${userOrders.length}
+        Total Spent: ₦${totalSpent.toLocaleString()}
+        Average Order: ₦${avgOrderValue.toLocaleString()}
+        Addresses: ${user.addresses ? user.addresses.length : 0}
+      `);
+    }
+
+    // ===== JOB APPLICATION FUNCTIONS =====
+    function loadJobApplications() {
+      const container = document.getElementById('applicationsList');
+      const noApplicationsMsg = document.getElementById('noApplicationsMessage');
+      
+      if (!jobApplications || jobApplications.length === 0) {
+        container.innerHTML = '';
+        noApplicationsMsg.style.display = 'block';
+        return;
+      }
+      
+      noApplicationsMsg.style.display = 'none';
+      
+      container.innerHTML = jobApplications.slice().reverse().map(app => `
+        <div class="application-card">
+          <div class="application-header">
+            <div class="application-title">${app.position} Application</div>
+            <span class="status-badge ${getApplicationStatusClass(app.status)}">
+              ${app.status}
+            </span>
+          </div>
+          <div class="application-meta">
+            <div><i class="fas fa-user"></i> ${app.name}</div>
+            <div><i class="fas fa-envelope"></i> ${app.email}</div>
+            <div><i class="fas fa-phone"></i> ${app.phone || 'N/A'}</div>
+            <div><i class="fas fa-calendar"></i> ${app.date}</div>
+          </div>
+          <div class="application-content">
+            ${app.coverLetter.substring(0, 200)}...
+          </div>
+          ${app.skills && app.skills.length > 0 ? `
+            <div class="application-skills">
+              ${app.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+            </div>
+          ` : ''}
+          <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button class="action-btn view-btn" onclick="viewApplication(${app.id})">
+              <i class="fas fa-eye"></i> View Details
+            </button>
+            <button class="action-btn edit-btn" onclick="updateApplicationStatus(${app.id}, 'reviewing')">
+              <i class="fas fa-search"></i> Mark Reviewing
+            </button>
+            <button class="action-btn download-btn" onclick="downloadResume(${app.id})">
+              <i class="fas fa-download"></i> Resume
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterApplications(status) {
+      const container = document.getElementById('applicationsList');
+      const noApplicationsMsg = document.getElementById('noApplicationsMessage');
+      
+      let filteredApplications = jobApplications.slice().reverse();
+      
+      if (status !== 'all') {
+        filteredApplications = filteredApplications.filter(app => app.status.toLowerCase() === status.toLowerCase());
+      }
+      
+      if (filteredApplications.length === 0) {
+        container.innerHTML = '';
+        noApplicationsMsg.style.display = 'block';
+        noApplicationsMsg.querySelector('h3').textContent = `No ${status} Applications`;
+        return;
+      }
+      
+      noApplicationsMsg.style.display = 'none';
+      
+      container.innerHTML = filteredApplications.map(app => `
+        <div class="application-card">
+          <div class="application-header">
+            <div class="application-title">${app.position} Application</div>
+            <span class="status-badge ${getApplicationStatusClass(app.status)}">
+              ${app.status}
+            </span>
+          </div>
+          <div class="application-meta">
+            <div><i class="fas fa-user"></i> ${app.name}</div>
+            <div><i class="fas fa-envelope"></i> ${app.email}</div>
+            <div><i class="fas fa-phone"></i> ${app.phone || 'N/A'}</div>
+            <div><i class="fas fa-calendar"></i> ${app.date}</div>
+          </div>
+          <div class="application-content">
+            ${app.coverLetter.substring(0, 200)}...
+          </div>
+          ${app.skills && app.skills.length > 0 ? `
+            <div class="application-skills">
+              ${app.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+            </div>
+          ` : ''}
+          <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button class="action-btn view-btn" onclick="viewApplication(${app.id})">
+              <i class="fas fa-eye"></i> View Details
+            </button>
+            ${app.status === 'pending' ? `
+              <button class="action-btn edit-btn" onclick="updateApplicationStatus(${app.id}, 'reviewing')">
+                <i class="fas fa-search"></i> Mark Reviewing
+              </button>
+            ` : ''}
+            ${app.status === 'reviewing' ? `
+              <button class="action-btn success" onclick="updateApplicationStatus(${app.id}, 'approved')" style="background: rgba(76, 175, 80, 0.2); color: var(--success);">
+                <i class="fas fa-check"></i> Approve
+              </button>
+              <button class="action-btn delete-btn" onclick="updateApplicationStatus(${app.id}, 'rejected')">
+                <i class="fas fa-times"></i> Reject
+              </button>
+            ` : ''}
+            <button class="action-btn download-btn" onclick="downloadResume(${app.id})">
+              <i class="fas fa-download"></i> Resume
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getApplicationStatusClass(status) {
+      switch(status.toLowerCase()) {
+        case 'pending': return 'status-pending';
+        case 'reviewing': return 'status-reviewing';
+        case 'approved': return 'status-approved';
+        case 'rejected': return 'status-rejected';
+        default: return 'status-pending';
+      }
+    }
+
+    function viewApplication(applicationId) {
+      const application = jobApplications.find(app => app.id === applicationId);
+      if (!application) return;
+
+      const detailsHtml = `
+        <div style="background: var(--bg-dark); padding: 20px; border-radius: var(--border-radius); margin-bottom: 20px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+            <div>
+              <h4 style="color: var(--primary-gold); margin-bottom: 10px;">Applicant Information</h4>
+              <p><strong>Name:</strong> ${application.name}</p>
+              <p><strong>Email:</strong> ${application.email}</p>
+              <p><strong>Phone:</strong> ${application.phone || 'Not provided'}</p>
+              <p><strong>Applied For:</strong> ${application.position}</p>
+              <p><strong>Date Applied:</strong> ${application.date}</p>
+              <p><strong>Status:</strong> <span class="status-badge ${getApplicationStatusClass(application.status)}">${application.status}</span></p>
+            </div>
+            <div>
+              <h4 style="color: var(--primary-gold); margin-bottom: 10px;">Additional Information</h4>
+              ${application.experience ? `<p><strong>Experience:</strong> ${application.experience}</p>` : ''}
+              ${application.education ? `<p><strong>Education:</strong> ${application.education}</p>` : ''}
+              ${application.portfolioLink ? `<p><strong>Portfolio:</strong> <a href="${application.portfolioLink}" target="_blank" style="color: var(--primary-gold);">${application.portfolioLink}</a></p>` : ''}
+              ${application.skills && application.skills.length > 0 ? `
+                <p><strong>Skills:</strong></p>
+                <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px;">
+                  ${application.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+          
+          <h4 style="color: var(--primary-gold); margin-bottom: 10px;">Cover Letter</h4>
+          <div style="background: rgba(212, 175, 55, 0.05); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <p style="line-height: 1.6;">${application.coverLetter}</p>
+          </div>
+          
+          ${application.resume ? `
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+              <i class="fas fa-file-pdf" style="color: var(--danger); font-size: 1.5rem;"></i>
+              <div>
+                <p style="margin-bottom: 5px;"><strong>Resume Attached</strong></p>
+                <button class="action-btn download-btn" onclick="downloadResume(${application.id})">
+                  <i class="fas fa-download"></i> Download Resume
+                </button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+          ${application.status === 'pending' ? `
+            <button class="btn btn-primary" onclick="updateApplicationStatus(${application.id}, 'reviewing')">
+              <i class="fas fa-search"></i> Mark as Reviewing
+            </button>
+          ` : ''}
+          ${application.status === 'reviewing' ? `
+            <button class="btn btn-success" onclick="updateApplicationStatus(${application.id}, 'approved')">
+              <i class="fas fa-check"></i> Approve Application
+            </button>
+            <button class="btn btn-danger" onclick="updateApplicationStatus(${application.id}, 'rejected')">
+              <i class="fas fa-times"></i> Reject Application
+            </button>
+          ` : ''}
+          <button class="btn btn-secondary" onclick="closeModal('viewApplicationModal')">
+            <i class="fas fa-times"></i> Close
+          </button>
+        </div>
+      `;
+
+      document.getElementById('applicationDetails').innerHTML = detailsHtml;
+      document.getElementById('viewApplicationModal').style.display = 'flex';
+    }
+
+    function updateApplicationStatus(applicationId, status) {
+      const application = jobApplications.find(app => app.id === applicationId);
+      if (application) {
+        application.status = status;
+        saveData();
+        loadJobApplications();
+        closeModal('viewApplicationModal');
+        showToast(`Application marked as ${status}!`, 'success');
+      }
+    }
+
+    function downloadResume(applicationId) {
+      const application = jobApplications.find(app => app.id === applicationId);
+      if (application && application.resume) {
+        alert('Downloading resume...');
+      } else {
+        alert('No resume attached to this application.');
+      }
+    }
+
+    // ===== MESSAGE FUNCTIONS =====
+    function loadMessages() {
+      const table = document.getElementById('messagesTable');
+      
+      if (messages.length === 0) {
+        table.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 40px;">
+              <div style="font-size: 3rem; color: var(--text-gray); margin-bottom: 10px;">📧</div>
+              <p style="color: var(--text-gray);">No messages found.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      table.innerHTML = messages.slice().reverse().map(msg => `
+        <tr>
+          <td>${msg.id}</td>
+          <td>${msg.name}</td>
+          <td>${msg.email}</td>
+          <td>${msg.phone || 'N/A'}</td>
+          <td>${msg.service || 'General Inquiry'}</td>
+          <td>${msg.date}</td>
+          <td>
+            <span class="status-badge ${msg.status === 'Unread' ? 'status-pending' : 'status-completed'}">
+              ${msg.status}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="action-btn view-btn" onclick="viewMessage(${msg.id})">
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button class="action-btn edit-btn" onclick="markMessageAsRead(${msg.id})">
+                <i class="fas fa-check"></i> Read
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filterMessages(status) {
+      alert(`Filtering ${status} messages...`);
+    }
+
+    function viewMessage(messageId) {
+      const message = messages.find(m => m.id === messageId);
+      if (!message) return;
+
+      alert(`
+        Message Details:
+        
+        From: ${message.name}
+        Email: ${message.email}
+        Phone: ${message.phone || 'N/A'}
+        Location: ${message.location}
+        Service: ${message.service || 'General Inquiry'}
+        Date: ${message.date} ${message.time || ''}
+        Status: ${message.status}
+        
+        Message:
+        ${message.message}
+      `);
+      
+      markMessageAsRead(messageId);
+    }
+
+    function markMessageAsRead(messageId) {
+      const message = messages.find(m => m.id === messageId);
+      if (message && message.status === 'Unread') {
+        message.status = 'Read';
+        saveData();
+        loadMessages();
+        showToast('Message marked as read!', 'success');
+      }
+    }
+
+    // ===== ANALYTICS FUNCTIONS =====
+    function loadAnalytics() {
+      // Calculate REAL metrics
+      const totalRevenue = orders.reduce((sum, order) => sum + order.total, 0);
+      const totalOrdersCount = orders.length;
+      const avgOrderValue = totalOrdersCount > 0 ? totalRevenue / totalOrdersCount : 0;
+      
+      // Update analytics metrics with real data
+      if (totalOrdersCount > 0 && totalRevenue > 0) {
+        document.getElementById('conversionRate').textContent = `${Math.round((totalOrdersCount / users.length) * 100) || 0}%`;
+        document.getElementById('avgOrderValue').textContent = `₦${Math.round(avgOrderValue).toLocaleString()}`;
+        document.getElementById('retentionRate').textContent = `${Math.min(100, Math.round((orders.filter(o => o.status === 'Completed').length / totalOrdersCount) * 100))}%`;
+        document.getElementById('satisfactionRate').textContent = `${(4.0).toFixed(1)}/5`;
+      } else {
+        document.getElementById('conversionRate').textContent = `0%`;
+        document.getElementById('avgOrderValue').textContent = `₦0`;
+        document.getElementById('retentionRate').textContent = `0%`;
+        document.getElementById('satisfactionRate').textContent = `0/5`;
+      }
+      
+      // Set realistic changes
+      document.getElementById('conversionChange').textContent = 'No data yet';
+      document.getElementById('avgOrderChange').textContent = 'No data yet';
+      document.getElementById('retentionChange').textContent = 'No data yet';
+      document.getElementById('satisfactionChange').textContent = 'No data yet';
+      
+      // Load advanced charts with REAL data
+      setTimeout(() => {
+        loadAdvancedCharts();
+      }, 100);
+      
+      // Load top products with REAL data
+      loadTopProducts();
+    }
+
+    function loadAdvancedCharts() {
+      // Customer Growth Chart - Only show if there's data
+      const customerGrowthCtx = document.getElementById('customerGrowthChart');
+      if (customerGrowthCtx) {
+        const customerGrowthData = getCustomerGrowthData();
+        
+        if (customerGrowthData.values.some(v => v > 0)) {
+          if (charts.customerGrowth) charts.customerGrowth.destroy();
+          
+          charts.customerGrowth = new Chart(customerGrowthCtx, {
+            type: 'line',
+            data: {
+              labels: customerGrowthData.labels,
+              datasets: [{
+                label: 'New Customers',
+                data: customerGrowthData.values,
+                borderColor: '#2196F3',
+                backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  labels: {
+                    color: '#aaaaaa'
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: {
+                    color: 'rgba(255, 255, 255, 0.1)'
+                  },
+                  ticks: {
+                    color: '#aaaaaa'
+                  }
+                },
+                y: {
+                  beginAtZero: true,
+                  grid: {
+                    color: 'rgba(255, 255, 255, 0.1)'
+                  },
+                  ticks: {
+                    color: '#aaaaaa'
+                  }
+                }
+              }
+            }
+          });
+        } else {
+          // Show "No Data" message
+          customerGrowthCtx.parentElement.innerHTML += `
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--text-gray);">
+              <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 10px;"></i>
+              <p>No customer growth data</p>
+              <p style="font-size: 0.8rem;">Customer growth will appear here</p>
+            </div>
+          `;
+        }
+      }
+      
+      // Categories Chart - Only show if there's data
+      const categoriesCtx = document.getElementById('categoriesChart');
+      if (categoriesCtx) {
+        const categoriesData = getCategoriesData();
+        
+        if (categoriesData.values.some(v => v > 0)) {
+          if (charts.categories) charts.categories.destroy();
+          
+          charts.categories = new Chart(categoriesCtx, {
+            type: 'pie',
+            data: {
+              labels: categoriesData.labels,
+              datasets: [{
+                data: categoriesData.values,
+                backgroundColor: [
+                  'rgba(212, 175, 55, 0.8)',
+                  'rgba(33, 150, 243, 0.8)',
+                  'rgba(76, 175, 80, 0.8)',
+                  'rgba(255, 152, 0, 0.8)',
+                  'rgba(156, 39, 176, 0.8)'
+                ]
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: 'right',
+                  labels: {
+                    color: '#aaaaaa',
+                    boxWidth: 15,
+                    font: {
+                      size: 11
+                    }
+                  }
+                }
+              }
+            }
+          });
+        } else {
+          // Show "No Data" message
+          categoriesCtx.parentElement.innerHTML += `
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--text-gray);">
+              <i class="fas fa-chart-pie" style="font-size: 3rem; margin-bottom: 10px;"></i>
+              <p>No category data</p>
+              <p style="font-size: 0.8rem;">Category sales will appear here</p>
+            </div>
+          `;
+        }
+      }
+      
+      // Sales Funnel Chart - Only show if there's data
+      const salesFunnelCtx = document.getElementById('salesFunnelChart');
+      if (salesFunnelCtx) {
+        const salesFunnelData = getSalesFunnelData();
+        
+        if (salesFunnelData.values.some(v => v > 0)) {
+          if (charts.salesFunnel) charts.salesFunnel.destroy();
+          
+          charts.salesFunnel = new Chart(salesFunnelCtx, {
+            type: 'bar',
+            data: {
+              labels: salesFunnelData.labels,
+              datasets: [{
+                label: 'Customers',
+                data: salesFunnelData.values,
+                backgroundColor: 'rgba(212, 175, 55, 0.8)',
+                borderColor: '#d4af37',
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  labels: {
+                    color: '#aaaaaa'
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: {
+                    color: 'rgba(255, 255, 255, 0.1)'
+                  },
+                  ticks: {
+                    color: '#aaaaaa'
+                  }
+                },
+                y: {
+                  beginAtZero: true,
+                  grid: {
+                    color: 'rgba(255, 255, 255, 0.1)'
+                  },
+                  ticks: {
+                    color: '#aaaaaa'
+                  }
+                }
+              }
+            }
+          });
+        } else {
+          // Show "No Data" message
+          salesFunnelCtx.parentElement.innerHTML += `
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--text-gray);">
+              <i class="fas fa-filter" style="font-size: 3rem; margin-bottom: 10px;"></i>
+              <p>No sales funnel data</p>
+              <p style="font-size: 0.8rem;">Sales funnel will appear here</p>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function getCustomerGrowthData() {
+      const customers = users.filter(u => u.role === 'user');
+      const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+      const values = [0, 0, 0, 0, 0, 0];
+      
+      // Distribute customers across months
+      customers.forEach((customer, index) => {
+        const monthIndex = index % 6;
+        values[monthIndex]++;
+      });
+      
+      return { labels, values };
+    }
+
+    function getCategoriesData() {
+      const categorySales = {};
+      
+      orders.forEach(order => {
+        order.items.forEach(item => {
+          const category = item.category || 'Uncategorized';
+          categorySales[category] = (categorySales[category] || 0) + 1;
+        });
+      });
+      
+      // If no orders, show product categories
+      if (Object.keys(categorySales).length === 0) {
+        products.forEach(product => {
+          categorySales[product.category] = (categorySales[product.category] || 0) + 1;
+        });
+      }
+      
+      const sorted = Object.entries(categorySales)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5);
+      
+      return {
+        labels: sorted.map(c => c[0]),
+        values: sorted.map(c => c[1])
+      };
+    }
+
+    function getSalesFunnelData() {
+      const totalUsers = users.filter(u => u.role === 'user').length;
+      const productViews = products.length * 3; // Estimate
+      const addToCart = orders.reduce((sum, order) => sum + order.items.length, 0);
+      const checkout = orders.length;
+      const purchases = orders.filter(o => o.status === 'Completed').length;
+      
+      return {
+        labels: ['Visitors', 'Product Views', 'Add to Cart', 'Checkout', 'Purchases'],
+        values: [totalUsers * 5, productViews, addToCart, checkout, purchases]
+      };
+    }
+
+    function generateReport(period) {
+      alert(`Generating ${period} analytics report...`);
+    }
+
+    function loadTopProducts() {
+      const table = document.getElementById('topProductsTable');
+      
+      // Calculate product performance from REAL data
+      const productPerformance = products.map(product => {
+        const productOrders = orders.filter(order => 
+          order.items.some(item => item.name === product.name)
+        );
+        const sales = productOrders.reduce((sum, order) => {
+          const item = order.items.find(i => i.name === product.name);
+          return sum + (item ? item.quantity : 0);
+        }, 0);
+        const revenue = sales * product.price;
+        const conversion = productOrders.length > 0 ? Math.round((sales / productOrders.length) * 100) : 0;
+        
+        return {
+          ...product,
+          sales,
+          revenue,
+          conversion: conversion || 0
+        };
+      });
+      
+      // Sort by revenue and take top 5
+      const topProducts = productPerformance
+        .sort((a, b) => b.revenue - a.revenue)
+        .slice(0, 5);
+      
+      if (topProducts.length === 0 || topProducts.every(p => p.sales === 0)) {
+        table.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 40px;">
+              <div style="font-size: 3rem; color: var(--text-gray); margin-bottom: 10px;">📊</div>
+              <p style="color: var(--text-gray);">No product performance data available.</p>
+              <p style="color: var(--text-gray); font-size: 0.9rem;">Products will appear here when they make sales</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      table.innerHTML = topProducts.map(product => `
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="font-size: 1.2rem;">${product.image || '👔'}</div>
+              <div>
+                <div style="font-weight: 600;">${product.name}</div>
+                <div style="color: var(--text-gray); font-size: 12px;">${product.category}</div>
+              </div>
+            </div>
+          </td>
+          <td>${product.sales}</td>
+          <td>₦${product.revenue.toLocaleString()}</td>
+          <td>${product.stock || 0}</td>
+          <td>${product.conversion}%</td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 5px;">
+              <span style="color: var(--primary-gold);">★</span>
+              <span>${product.rating?.toFixed(1) || '4.0'}</span>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ===== SETTINGS FUNCTIONS =====
+    function loadSettings() {
+      // Load settings from localStorage or use defaults
+      const settings = JSON.parse(localStorage.getItem('adminSettings') || '{}');
+      
+      document.getElementById('businessName').value = settings.businessName || 'Emy Creativity Hub';
+      document.getElementById('businessAddress').value = settings.businessAddress || 'BCG, Keffi, Nasarawa, Nigeria';
+      document.getElementById('contactEmail').value = settings.contactEmail || 'info@emycreativityhub.com';
+      document.getElementById('contactPhone').value = settings.contactPhone || '+234 907 860 5906';
+      document.getElementById('bankName').value = settings.bankName || 'Access Bank';
+      document.getElementById('accountName').value = settings.accountName || 'Emy Creativity Hub';
+      document.getElementById('accountNumber').value = settings.accountNumber || '0123456789';
+      document.getElementById('emailNotifications').checked = settings.emailNotifications !== false;
+      document.getElementById('orderNotifications').checked = settings.orderNotifications !== false;
+      document.getElementById('applicationNotifications').checked = settings.applicationNotifications !== false;
+    }
+
+    function saveSettings() {
+      const settings = {
+        businessName: document.getElementById('businessName').value,
+        businessAddress: document.getElementById('businessAddress').value,
+        contactEmail: document.getElementById('contactEmail').value,
+        contactPhone: document.getElementById('contactPhone').value,
+        bankName: document.getElementById('bankName').value,
+        accountName: document.getElementById('accountName').value,
+        accountNumber: document.getElementById('accountNumber').value,
+        emailNotifications: document.getElementById('emailNotifications').checked,
+        orderNotifications: document.getElementById('orderNotifications').checked,
+        applicationNotifications: document.getElementById('applicationNotifications').checked
+      };
+      
+      localStorage.setItem('adminSettings', JSON.stringify(settings));
+      showToast('Settings saved successfully!', 'success');
+    }
+
+    function resetSettings() {
+      if (confirm('Are you sure you want to reset all settings to default?')) {
+        localStorage.removeItem('adminSettings');
+        loadSettings();
+        showToast('Settings reset to default!', 'success');
+      }
+    }
+
+    // ===== UTILITY FUNCTIONS =====
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+
+    function showToast(message, type = 'info') {
+      // Create toast element
+      const toast = document.createElement('div');
+      toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--bg-card)'};
+        color: white;
+        padding: 15px 25px;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-heavy);
+        z-index: 10000;
+        animation: fadeIn 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      `;
+      
+      toast.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+        ${message}
+      `;
+      
+      document.body.appendChild(toast);
+      
+      // Remove toast after 3 seconds
+      setTimeout(() => {
+        toast.style.animation = 'fadeIn 0.3s ease reverse';
+        setTimeout(() => {
+          if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+          }
+        }, 300);
+      }, 3000);
+    }
+
+    // Close modal when clicking outside
+    window.addEventListener('click', function(event) {
+      const modals = document.querySelectorAll('.modal, .login-modal, .modal-overlay');
+      modals.forEach(modal => {
+        if (event.target === modal) {
+          modal.style.display = 'none';
+        }
+      });
+    });
+
+    // Handle window resize for charts
+    window.addEventListener('resize', function() {
+      if (chartInitialized) {
+        Object.values(charts).forEach(chart => {
+          if (chart) chart.resize();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
